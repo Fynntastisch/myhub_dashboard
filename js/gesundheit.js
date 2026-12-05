@@ -17,12 +17,31 @@ function render(){const h=hv(day),t=ymd(new Date());
  $("hdi").value=h.diary||"";
  chart()}
 
-function chart(){const days=[...Array(14)].map((_,i)=>addD(day,i-13));
- const line=(k,c)=>{const p=days.map((d,i)=>hv(d)[k]?[(14+i*22.46).toFixed(1),116-(hv(d)[k]-1)*25]:null).filter(Boolean);
-  return `<polyline fill="none" stroke="${c}" stroke-width="2.5" stroke-linejoin="round" points="${p.map(q=>q.join(",")).join(" ")}"/>`+p.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="3.5" fill="${c}"/>`).join("")};
- $("hch").innerHTML=`<svg viewBox="0 0 320 130" style="width:100%">${[1,2,3,4,5].map(v=>`<line x1="14" x2="306" y1="${116-(v-1)*25}" y2="${116-(v-1)*25}" stroke="rgba(255,255,255,.07)"/>`).join("")}${line("mood","#a45cff")}${line("energy","#4ade80")}</svg><p class="muted"><span style="color:#a45cff">●</span> Stimmung &nbsp; <span style="color:#4ade80">●</span> Energie</p>`;
- const v=k=>days.map(d=>hv(d)[k]).filter(x=>x!=null),sum=a=>a.reduce((s,x)=>s+x,0),avg=a=>a.length?(sum(a)/a.length).toFixed(1).replace(".",","):"–";
- $("hst").textContent=`Ø Schlaf ${avg(v("sleep"))} Std. · Sport gesamt ${sum(v("sport"))} Min. · Ø Wasser ${avg(v("water"))} Gläser`}
+const CH={mood:"Stimmung & Energie",sleep:"Schlaf",sport:"Sport",water:"Wasser"};
+const dm=d=>d.slice(8)+"."+d.slice(5,7)+".";
+const blk=(t,svg,foot)=>`<div class="chb"><h3>${t}</h3>${svg}<p class="muted" style="margin-top:6px">${foot}</p></div>`;
+const avg=a=>a.length?(a.reduce((s,x)=>s+x,0)/a.length).toFixed(1).replace(".",","):"–";
+const ticks=days=>[0,Math.floor((days.length-1)/2),days.length-1].map(i=>`<text x="${(14+i*(292/Math.max(1,days.length-1))).toFixed(1)}" y="131" text-anchor="${i===0?"start":i===days.length-1?"end":"middle"}" font-size="9" fill="#8f86a6">${dm(days[i])}</text>`).join("");
+function lineChart(days){const n=days.length,dx=292/Math.max(1,n-1);
+ const line=(k,c)=>{const p=days.map((d,i)=>hv(d)[k]?[(14+i*dx).toFixed(1),116-(hv(d)[k]-1)*25]:null).filter(Boolean);
+  return `<polyline fill="none" style="stroke:${c}" stroke-width="2.5" stroke-linejoin="round" points="${p.map(q=>q.join(",")).join(" ")}"/>`+(n<=14?p.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="3.5" style="fill:${c}"/>`).join(""):"")};
+ const v=k=>days.map(d=>hv(d)[k]).filter(x=>x!=null);
+ return blk("Stimmung &amp; Energie",`<svg viewBox="0 0 320 138" style="width:100%">${[1,2,3,4,5].map(x=>`<line x1="14" x2="306" y1="${116-(x-1)*25}" y2="${116-(x-1)*25}" stroke="rgba(255,255,255,.07)"/>`).join("")}${line("mood","var(--p)")}${line("energy","#e5e7eb")}${ticks(days)}</svg>`,`<span style="color:var(--p)">●</span> Stimmung Ø ${avg(v("mood"))} &nbsp; <span style="color:#e5e7eb">●</span> Energie Ø ${avg(v("energy"))}`)}
+function bars(days,k,title,unit,color,goal){const v=days.map(d=>hv(d)[k]),vals=v.filter(x=>x!=null);
+ const top=Math.max(goal||0,...vals,1)*1.1,n=days.length,w=292/n,bw=Math.max(2,w*.7),y=x=>116-x/top*100;
+ const svg=`<svg viewBox="0 0 320 138" style="width:100%"><line x1="14" x2="306" y1="116" y2="116" stroke="rgba(255,255,255,.12)"/>${goal?`<line x1="14" x2="306" y1="${y(goal).toFixed(1)}" y2="${y(goal).toFixed(1)}" stroke="rgba(255,255,255,.35)" stroke-dasharray="4 4"/><text x="306" y="${(y(goal)-3).toFixed(1)}" text-anchor="end" font-size="8" fill="#8f86a6">Ziel ${goal}</text>`:""}${v.map((x,i)=>x?`<rect x="${(14+i*w+(w-bw)/2).toFixed(1)}" y="${y(x).toFixed(1)}" width="${bw.toFixed(1)}" height="${(116-y(x)).toFixed(1)}" rx="2" style="fill:${color}"/>`:"").join("")}${ticks(days)}</svg>`;
+ return blk(title,svg,`Ø ${avg(vals)} ${unit}`+(k==="sport"?` · gesamt ${vals.reduce((s,x)=>s+x,0)} Min.`:""))}
+function chart(){const sel=S.hsel||Object.keys(CH),rg=S.hrg||14;
+ $("hrg").innerHTML=[7,14,30].map(n=>`<button class="${rg===n?"on":""}" onclick="hrg(${n})">${n} Tage</button>`).join("");
+ $("hsel").innerHTML=Object.keys(CH).map(k=>`<button class="${sel.includes(k)?"on":""}" onclick="hsl('${k}')">${CH[k]}</button>`).join("");
+ const days=[...Array(rg)].map((_,i)=>addD(day,i-rg+1)),out=[];
+ if(sel.includes("mood"))out.push(lineChart(days));
+ if(sel.includes("sleep"))out.push(bars(days,"sleep","Schlaf","Std.","var(--p)",8));
+ if(sel.includes("sport"))out.push(bars(days,"sport","Sport","Min. pro Tag","#4ade80",0));
+ if(sel.includes("water"))out.push(bars(days,"water","Wasser","Gläser pro Tag","#38bdf8",8));
+ $("hch").innerHTML=out.join("")||'<p class="muted">Wähle oben mindestens ein Diagramm aus.</p>'}
+window.hrg=n=>{S.hrg=n;save();chart()};
+window.hsl=k=>{let s=S.hsel||Object.keys(CH);s=s.includes(k)?s.filter(x=>x!==k):[...s,k];S.hsel=s;save();chart()};
 
 $("hsl").oninput=()=>{hset("sleep",$("hsl").value===""?undefined:+$("hsl").value);chart()};
 $("hsp").oninput=()=>{hset("sport",$("hsp").value===""?undefined:+$("hsp").value);chart()};
