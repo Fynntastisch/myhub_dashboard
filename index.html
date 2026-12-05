@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#07050c">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261125c">
+<link rel="stylesheet" href="css/style.css?v=20261203a">
 </head>
 <body>
 <div id="login"><div class="card"><div class="logo" style="padding:0 0 14px">MY<b>/</b>HUB</div><h1>Willkommen zurück</h1><p class="muted">Melde dich an, um dein Dashboard zu öffnen.</p>
@@ -34,7 +34,7 @@
  <a class="ni" href="einstellungen.html"><i>⚙</i><span>Einstellungen</span></a>
  <button class="prof" id="prof"><span class="av" id="av">?</span><div><b id="pname">Dein Name</b><small>Einstellungen</small></div></button>
 </nav>
-<main>
+<main class="wide">
 <div class="mtop"><button class="tgl" id="burger">☰</button><div class="logo"><span class="lt">MY<b>/</b>HUB</span></div><button class="tgl" id="sbtn" style="margin-left:auto" title="Suche">🔍</button></div>
 <section class="page on">
  <div class="top"><h1>Übersicht</h1><button class="btn" id="editb">✎ Anpassen</button></div>
@@ -42,9 +42,9 @@
  <div class="grid" id="dg">
   <div class="card hero w" data-w="hero"><h1 id="greet"></h1><div class="clock" id="clock"></div><div class="date" id="date"></div></div>
   <div class="card s4 stat w" data-w="year"><h3>Jahresfortschritt</h3>
-   <svg class="ring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="10"/><circle id="yr" cx="60" cy="60" r="50" fill="none" stroke="#a45cff" stroke-width="10" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314" transform="rotate(-90 60 60)" style="filter:drop-shadow(0 0 6px #a45cff)"/><text id="yrt" x="60" y="67" text-anchor="middle" fill="#fff" font-size="22" font-family="Space Grotesk" font-weight="700"></text></svg>
+   <svg class="ring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="10"/><circle id="yr" cx="60" cy="60" r="50" fill="none" style="stroke:var(--p);filter:drop-shadow(0 0 6px var(--p))" stroke-width="10" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314" transform="rotate(-90 60 60)" /><text id="yrt" x="60" y="67" text-anchor="middle" fill="#fff" font-size="22" font-family="Space Grotesk" font-weight="700"></text></svg>
    <p class="muted" id="yrs" style="text-align:center;margin-top:8px"></p></div>
-  <div class="card s6 w" data-w="tasks"><h3>Aufgaben</h3><ul id="tl"></ul>
+  <div class="card s6 w" data-w="tasks"><h3>Aufgaben</h3><ul id="tl"></ul><div id="tpj"></div>
    <div class="add"><input id="tin" placeholder="Neue Aufgabe …"><button class="btn" id="tadd">+</button></div>
    <div class="add" style="margin-top:8px"><select id="tpr"><option value="0">Prio niedrig</option><option value="1" selected>Prio mittel</option><option value="2">Prio hoch</option></select><input id="tdd" type="date"><select id="trp"><option value="">einmalig</option><option value="d">täglich</option><option value="w">wöchentlich</option><option value="m">monatlich</option></select></div></div>
   <div class="card s6 w" data-w="events"><h3>Anstehende Termine</h3><div id="evl"></div></div>
@@ -55,6 +55,7 @@
   <div class="card s12 news w" data-w="news"><h3>Aktuelle Nachrichten</h3><div class="ntabs" id="ntabs"></div><div id="news" class="ngrid muted">Lade …</div></div>
   <div class="card w" data-w="school"><h3>Schule: Jetzt &amp; Danach</h3><div id="sc"></div></div>
   <div class="card w" data-w="due"><h3>Hausaufgaben &amp; Klausuren</h3><div id="du"></div></div>
+  <div class="card w" data-w="health"><h3>Gesundheit heute</h3><div id="hw2"></div></div>
   <div class="card w" data-w="weather"><h3>Wetter</h3><div id="wx" class="muted">Lade …</div></div>
   <div class="card w" data-w="plan"><h3>Heute geplant</h3><div id="pl2"></div></div>
   <div class="card w" data-w="habits"><h3>Gewohnheiten</h3><ul id="hl"></ul><div class="add"><input id="hin" placeholder="Neue Gewohnheit …"><button class="btn" id="hadd">+</button></div></div>
@@ -64,11 +65,11 @@
 </main>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.min.js"></script>
-<script src="js/config.js?v=20261125c"></script>
-<script src="js/core.js?v=20261125c"></script>
-<script src="js/uebersicht.js?v=20261125c"></script>
-<script src="js/suche.js?v=20261125c"></script>
-<script src="js/start.js?v=20261125c"></script>
+<script src="js/config.js?v=20261203a"></script>
+<script src="js/core.js?v=20261203a"></script>
+<script src="js/uebersicht.js?v=20261205b"></script>
+<script src="js/suche.js?v=20261203a"></script>
+<script src="js/start.js?v=20261203a"></script>
 </body>
 <!-- 
                     _,)
