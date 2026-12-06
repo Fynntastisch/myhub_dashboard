@@ -23,9 +23,9 @@ function tree(){const q=$("nsr").value.trim().toLowerCase();
  const item=(p,i)=>`<div class="np ${p.id===sel?"on":""} ${i?"in":""}" onclick="ns('${p.id}')">📄 ${esc(p.t||"Ohne Titel")}</div>`;
  if(q){const r=S.pages.filter(p=>(p.t+" "+p.c).toLowerCase().includes(q));$("ntree").innerHTML=r.map(p=>item(p,0)).join("")||'<p class="muted">Nichts gefunden.</p>';return}
  $("ntree").innerHTML=S.pages.filter(p=>!S.folders.some(f=>f.id===p.f)).map(p=>item(p,0)).join("")+
-  S.folders.map(f=>`<div class="nf"><b>📁 ${esc(f.n)}</b><span><button class="x" onclick="nfr('${f.id}')" title="Umbenennen">✎</button><button class="x" onclick="nfx('${f.id}')" title="Ordner löschen">×</button></span></div>`+S.pages.filter(p=>p.f===f.id).map(p=>item(p,1)).join("")).join("")||'<p class="muted">Noch keine Seiten.</p>'}
+  S.folders.map(f=>`<div class="nf"><b>📁 ${esc(f.n)}</b><span><button class="x e" onclick="nfr('${f.id}')" title="Umbenennen">✎</button><button class="x" onclick="nfx('${f.id}')" title="Ordner löschen">×</button></span></div>`+S.pages.filter(p=>p.f===f.id).map(p=>item(p,1)).join("")).join("")||'<p class="muted">Noch keine Seiten.</p>'}
 window.ns=id=>{sel=id;prev=false;tree();editor()};
-window.nfr=id=>{const f=S.folders.find(x=>x.id===id),n=prompt("Neuer Name:",f.n);if(n&&n.trim()){f.n=n.trim();save();tree();editor()}};
+window.nfr=id=>{const f=S.folders.find(x=>x.id===id);editItem("Ordner umbenennen",[{k:"n",label:"Name",req:1}],{n:f.n},v=>{f.n=v.n;save();tree();editor()})};
 window.nfx=id=>{if(!confirm("Ordner löschen? Die Seiten bleiben erhalten."))return;S.folders=S.folders.filter(f=>f.id!==id);S.pages.forEach(p=>{if(p.f===id)p.f=""});save();tree();editor()};
 $("nsr").oninput=tree;
 $("npa").onclick=()=>{const p={id:nid(),t:"Neue Seite",f:"",c:"",u:Date.now()};S.pages.unshift(p);sel=p.id;prev=false;save();tree();editor();$("et").select()};
@@ -43,7 +43,8 @@ function editor(){const p=pg(),box=$("ned");
  const ec=$("ec");if(ec)ec.oninput=()=>{p.c=ec.value;p.u=Date.now();save()}}
 
 /* Ideen-Inbox */
-function inbox(){$("nil").innerHTML=S.inbox.map((x,i)=>`<li class="row"><span>${esc(x.t)}</span><button class="btn" style="padding:4px 10px;font-size:.78rem" onclick="ni2p(${i})">→ Seite</button><button class="x" onclick="nix(${i})">×</button></li>`).join("")||'<p class="muted">Leer – gut so.</p>'}
+function inbox(){$("nil").innerHTML=S.inbox.map((x,i)=>`<li class="row"><span>${esc(x.t)}</span><button class="btn" style="padding:4px 10px;font-size:.78rem" onclick="ni2p(${i})">→ Seite</button><button class="x e" onclick="nie(${i})" title="Bearbeiten">✎</button><button class="x" onclick="nix(${i})">×</button></li>`).join("")||'<p class="muted">Leer – gut so.</p>'}
+window.nie=i=>{const x=S.inbox[i];editItem("Idee bearbeiten",[{k:"t",label:"Idee",type:"textarea",req:1}],{t:x.t},v=>{x.t=v.t;save();inbox()})};
 window.nix=i=>{S.inbox.splice(i,1);save();inbox()};
 window.ni2p=i=>{const p={id:nid(),t:S.inbox[i].t,f:"",c:"",u:Date.now()};S.pages.unshift(p);S.inbox.splice(i,1);sel=p.id;prev=false;save();tree();editor();inbox()};
 const nia=()=>{const v=$("nin").value.trim();if(!v)return;S.inbox.unshift({id:nid(),t:v});$("nin").value="";save();inbox()};
