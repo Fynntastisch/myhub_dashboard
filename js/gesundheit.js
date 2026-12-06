@@ -11,7 +11,7 @@ function render(){const h=hv(day),t=ymd(new Date());
  $("hdt").textContent=day===t?"Heute":new Date(day+"T00:00:00").toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"});
  $("hmo").innerHTML=MO.map((e,i)=>`<button class="${h.mood===i+1?"on":""}" onclick="hs('mood',${i+1})">${e}</button>`).join("");
  $("hen").innerHTML=[1,2,3,4,5].map(n=>`<button class="${h.energy===n?"on":""}" onclick="hs('energy',${n})">⚡${n}</button>`).join("");
- $("hsl").value=h.sleep??"";$("hsp").value=h.sport??"";
+ const sl=h.sleep!=null?Math.round(h.sleep*60):null;$("hsh").value=sl==null?"":Math.floor(sl/60);$("hsm").value=sl==null?"":sl%60;$("hsp").value=h.sport??"";
  $("hwa").textContent=h.water||0;$("hwb").style.width=Math.min(100,(h.water||0)/8*100)+"%";
  $("hqq").textContent=Q[Math.floor(new Date(day+"T00:00:00")/864e5)%Q.length];
  $("hdi").value=h.diary||"";
@@ -27,10 +27,11 @@ function lineChart(days){const n=days.length,dx=292/Math.max(1,n-1);
   return `<polyline fill="none" style="stroke:${c}" stroke-width="2.5" stroke-linejoin="round" points="${p.map(q=>q.join(",")).join(" ")}"/>`+(n<=14?p.map(q=>`<circle cx="${q[0]}" cy="${q[1]}" r="3.5" style="fill:${c}"/>`).join(""):"")};
  const v=k=>days.map(d=>hv(d)[k]).filter(x=>x!=null);
  return blk("Stimmung &amp; Energie",`<svg viewBox="0 0 320 138" style="width:100%">${[1,2,3,4,5].map(x=>`<line x1="14" x2="306" y1="${116-(x-1)*25}" y2="${116-(x-1)*25}" stroke="rgba(255,255,255,.07)"/>`).join("")}${line("mood","var(--p)")}${line("energy","#e5e7eb")}${ticks(days)}</svg>`,`<span style="color:var(--p)">●</span> Stimmung Ø ${avg(v("mood"))} &nbsp; <span style="color:#e5e7eb">●</span> Energie Ø ${avg(v("energy"))}`)}
+const hm=a=>{if(!a.length)return "–";const t=Math.round(a.reduce((s,x)=>s+x,0)/a.length*60);return Math.floor(t/60)+" Std. "+(t%60)+" Min."};
 function bars(days,k,title,unit,color,goal){const v=days.map(d=>hv(d)[k]),vals=v.filter(x=>x!=null);
  const top=Math.max(goal||0,...vals,1)*1.1,n=days.length,w=292/n,bw=Math.max(2,w*.7),y=x=>116-x/top*100;
  const svg=`<svg viewBox="0 0 320 138" style="width:100%"><line x1="14" x2="306" y1="116" y2="116" stroke="rgba(255,255,255,.12)"/>${goal?`<line x1="14" x2="306" y1="${y(goal).toFixed(1)}" y2="${y(goal).toFixed(1)}" stroke="rgba(255,255,255,.35)" stroke-dasharray="4 4"/><text x="306" y="${(y(goal)-3).toFixed(1)}" text-anchor="end" font-size="8" fill="#8f86a6">Ziel ${goal}</text>`:""}${v.map((x,i)=>x?`<rect x="${(14+i*w+(w-bw)/2).toFixed(1)}" y="${y(x).toFixed(1)}" width="${bw.toFixed(1)}" height="${(116-y(x)).toFixed(1)}" rx="2" style="fill:${color}"/>`:"").join("")}${ticks(days)}</svg>`;
- return blk(title,svg,`Ø ${avg(vals)} ${unit}`+(k==="sport"?` · gesamt ${vals.reduce((s,x)=>s+x,0)} Min.`:""))}
+ return blk(title,svg,(k==="sleep"?`Ø ${hm(vals)}`:`Ø ${avg(vals)} ${unit}`)+(k==="sport"?` · gesamt ${vals.reduce((s,x)=>s+x,0)} Min.`:""))}
 function chart(){const sel=S.hsel||Object.keys(CH),rg=S.hrg||14;
  $("hrg").innerHTML=[7,14,30].map(n=>`<button class="${rg===n?"on":""}" onclick="hrg(${n})">${n} Tage</button>`).join("");
  $("hsel").innerHTML=Object.keys(CH).map(k=>`<button class="${sel.includes(k)?"on":""}" onclick="hsl('${k}')">${CH[k]}</button>`).join("");
@@ -43,7 +44,11 @@ function chart(){const sel=S.hsel||Object.keys(CH),rg=S.hrg||14;
 window.hrg=n=>{S.hrg=n;save();chart()};
 window.hsl=k=>{let s=S.hsel||Object.keys(CH);s=s.includes(k)?s.filter(x=>x!==k):[...s,k];S.hsel=s;save();chart()};
 
-$("hsl").oninput=()=>{hset("sleep",$("hsl").value===""?undefined:+$("hsl").value);chart()};
+/* Schlaf in Stunden und Minuten; gespeichert wird als Dezimalstunden (wie bisher) */
+const sleepIn=()=>{const a=$("hsh").value,b=$("hsm").value;if(a===""&&b==="")return hset("sleep",undefined);
+ const t=Math.min(24*60,Math.max(0,Math.round((+a||0)*60+(+b||0))));hset("sleep",t>0?t/60:undefined)};
+$("hsh").oninput=$("hsm").oninput=()=>{sleepIn();chart()};
+$("hsh").onchange=$("hsm").onchange=render;
 $("hsp").oninput=()=>{hset("sport",$("hsp").value===""?undefined:+$("hsp").value);chart()};
 $("hwm").onclick=()=>{hset("water",Math.max(0,(hv(day).water||0)-1)||undefined);render()};
 $("hwp").onclick=()=>{hset("water",(hv(day).water||0)+1);render()};
