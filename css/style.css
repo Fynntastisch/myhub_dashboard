@@ -147,3 +147,5 @@ html,body{overflow-x:hidden;-webkit-text-size-adjust:100%}
  .chg{grid-template-columns:1fr}
  .emo button{padding:10px 14px}
 }
+
+.x.e:hover{color:var(--p)}
