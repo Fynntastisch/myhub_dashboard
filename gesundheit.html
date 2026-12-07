@@ -38,15 +38,15 @@
 <div class="mtop"><button class="tgl" id="burger">☰</button><div class="logo"><span class="lt">MY<b>/</b>HUB</span></div><button class="tgl" id="sbtn" style="margin-left:auto" title="Suche">🔍</button></div>
 <section class="page on">
 <div class="top"><div><h1>Gesundheit</h1><p class="muted" id="hdt"></p></div><div class="add" style="margin:0"><button class="x" id="hprev">‹</button><button class="btn" id="htoday">Heute</button><button class="x" id="hnext">›</button></div></div>
-<div class="grid">
- <div class="card s6"><h3>Stimmung</h3><div class="emo" id="hmo"></div><h3 style="margin-top:18px">Energie</h3><div class="emo" id="hen"></div></div>
- <div class="card s6"><h3>Schlaf, Sport &amp; Wasser</h3>
+<div class="grid" data-lay="gesundheit">
+ <div class="card s6 w" data-w="stimmung" data-t="Stimmung &amp; Energie" data-c="6"><h3>Stimmung</h3><div class="emo" id="hmo"></div><h3 style="margin-top:18px">Energie</h3><div class="emo" id="hen"></div></div>
+ <div class="card s6 w" data-w="schlaf" data-t="Schlaf, Sport &amp; Wasser" data-c="6"><h3>Schlaf, Sport &amp; Wasser</h3>
   <div class="hb"><span>😴 Schlaf</span><input id="hsh" type="number" inputmode="numeric" min="0" max="24" placeholder="Std." style="max-width:84px"><span style="width:auto">Std.</span><input id="hsm" type="number" inputmode="numeric" min="0" max="59" placeholder="Min." style="max-width:84px"><span style="width:auto">Min.</span></div>
   <div class="hb"><span>🏃 Sport (Min.)</span><input id="hsp" type="number" step="5" min="0"></div>
   <div class="hb"><span>💧 Wasser</span><div class="bar"><i id="hwb" style="width:0"></i></div><button class="btn" id="hwm" style="padding:4px 12px">−</button><b id="hwa" style="min-width:30px;text-align:center">0</b><button class="btn" id="hwp" style="padding:4px 12px">+</button></div>
   <p class="muted">Ziel: 8 Gläser pro Tag</p></div>
- <div class="card s6"><h3>Tagebuch</h3><p id="hqq" style="margin-bottom:10px;color:var(--p)"></p><textarea id="hdi" rows="7" placeholder="Schreib deine Gedanken auf …"></textarea></div>
- <div class="card s12"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><h3 style="margin:0">Verlauf</h3><div class="ntabs" id="hrg" style="margin:0"></div></div><div class="ntabs" id="hsel" style="margin:12px 0 14px"></div><div id="hch" class="chg"></div></div>
+ <div class="card s6 w" data-w="tagebuch" data-t="Tagebuch" data-c="6"><h3>Tagebuch</h3><p id="hqq" style="margin-bottom:10px;color:var(--p)"></p><textarea id="hdi" rows="7" placeholder="Schreib deine Gedanken auf …"></textarea></div>
+ <div class="card s12 w" data-w="verlauf" data-t="Verlauf" data-c="12"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><h3 style="margin:0">Verlauf</h3><div class="ntabs" id="hrg" style="margin:0"></div></div><div class="ntabs" id="hsel" style="margin:12px 0 14px"></div><div id="hch" class="chg"></div></div>
 </div>
 </section>
 </main>
@@ -56,6 +56,7 @@
 <script src="js/core.js?v=20261207a"></script>
 <script src="js/edit.js?v=20261207a"></script>
 <script src="js/gesundheit.js?v=20261207a"></script>
+<script src="js/layout.js?v=20261207a"></script>
 <script src="js/suche.js?v=20261207a"></script>
 <script src="js/start.js?v=20261207a"></script>
 </body>

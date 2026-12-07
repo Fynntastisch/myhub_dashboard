@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#07050c">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261206d">
+<link rel="stylesheet" href="css/style.css?v=20261207a">
 </head>
 <body>
 <div id="login"><div class="card"><div class="logo" style="padding:0 0 14px">MY<b>/</b>HUB</div><h1>Willkommen zurück</h1><p class="muted">Melde dich an, um dein Dashboard zu öffnen.</p>
@@ -38,28 +38,35 @@
 <div class="mtop"><button class="tgl" id="burger">☰</button><div class="logo"><span class="lt">MY<b>/</b>HUB</span></div><button class="tgl" id="sbtn" style="margin-left:auto" title="Suche">🔍</button></div>
 <section class="page on">
  <div class="top"><h1>Einstellungen</h1></div>
- <div class="card" style="max-width:640px">
-  <h3>Dein Name</h3><input id="sn" placeholder="Name">
-  <h3 style="margin-top:20px">Google Kalender-ID</h3><input id="sc" placeholder="z. B. deinname@gmail.com">
-  <h3 style="margin-top:20px">Google API-Key (optional, für Termine auf der Übersicht)</h3><input id="sk" placeholder="AIza…">
-  <p class="muted" style="margin-top:10px">Die Kalender-ID findest du in Google Kalender unter Einstellungen → Kalender integrieren. Für die Terminliste auf der Übersicht muss der Kalender öffentlich sein.</p>
-  <h3 style="margin-top:20px">Ort für das Wetter</h3><input id="sw" placeholder="z. B. Hennef">
-  <h3 style="margin-top:20px">Farbthema</h3><div class="thd" id="thd"></div>
-  <h3 style="margin-top:20px">Erinnerungen</h3><label style="display:flex;gap:10px;align-items:center;color:var(--mut)"><input type="checkbox" id="snt"> Benachrichtigung bei Zeitblöcken und Terminen mit Uhrzeit (nur solange MyHub geöffnet ist)</label>
-  <button class="btn" id="ssave" style="margin-top:16px">Speichern</button>
-  <h3 style="margin-top:28px">Backup</h3><div class="add" style="margin-top:0"><button class="btn" id="exp">Daten exportieren</button><label class="btn" style="background:rgba(255,255,255,.1);box-shadow:none;cursor:pointer">Backup einspielen<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
-  <div id="acc" style="display:none;margin-top:28px"><h3>Konto</h3><p class="muted" id="sync"></p><button class="btn" id="lo" style="background:rgba(255,255,255,.1);box-shadow:none">Abmelden</button></div>
+ <div class="grid" data-lay="einstellungen">
+  <div class="card w" data-w="profil" data-t="Profil &amp; Kalender" data-c="6">
+   <h3>Dein Name</h3><input id="sn" placeholder="Name">
+   <h3 style="margin-top:20px">Google Kalender-ID</h3><input id="sc" placeholder="z. B. deinname@gmail.com">
+   <h3 style="margin-top:20px">Google API-Key (optional, für Termine auf der Übersicht)</h3><input id="sk" placeholder="AIza…">
+   <p class="muted" style="margin-top:10px">Die Kalender-ID findest du in Google Kalender unter Einstellungen → Kalender integrieren. Für die Terminliste auf der Übersicht muss der Kalender öffentlich sein.</p>
+   <h3 style="margin-top:20px">Ort für das Wetter</h3><input id="sw" placeholder="z. B. Hennef">
+   <button class="btn" id="ssave" style="margin-top:16px">Speichern</button>
+  </div>
+  <div class="card w" data-w="darstellung" data-t="Darstellung &amp; Erinnerungen" data-c="6">
+   <h3>Farbthema</h3><div class="thd" id="thd"></div>
+   <h3 style="margin-top:28px">Erinnerungen</h3><label style="display:flex;gap:10px;align-items:center;color:var(--mut)"><input type="checkbox" id="snt"> Benachrichtigung bei Zeitblöcken und Terminen mit Uhrzeit (nur solange MyHub geöffnet ist)</label>
+  </div>
+  <div class="card w" data-w="backup" data-t="Backup &amp; Konto" data-c="12">
+   <h3>Backup</h3><div class="add" style="margin-top:0"><button class="btn" id="exp">Daten exportieren</button><label class="btn" style="background:rgba(255,255,255,.1);box-shadow:none;cursor:pointer">Backup einspielen<input type="file" id="imp" accept=".json,application/json" hidden></label></div>
+   <div id="acc" style="display:none;margin-top:28px"><h3>Konto</h3><p class="muted" id="sync"></p><button class="btn" id="lo" style="background:rgba(255,255,255,.1);box-shadow:none">Abmelden</button></div>
+  </div>
  </div>
 </section>
 </main>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.min.js"></script>
-<script src="js/config.js?v=20261206d"></script>
-<script src="js/core.js?v=20261206d"></script>
-<script src="js/edit.js?v=20261206d"></script>
-<script src="js/einstellungen.js?v=20261206d"></script>
-<script src="js/suche.js?v=20261206d"></script>
-<script src="js/start.js?v=20261206d"></script>
+<script src="js/config.js?v=20261207a"></script>
+<script src="js/core.js?v=20261207a"></script>
+<script src="js/edit.js?v=20261207a"></script>
+<script src="js/einstellungen.js?v=20261207a"></script>
+<script src="js/layout.js?v=20261207a"></script>
+<script src="js/suche.js?v=20261207a"></script>
+<script src="js/start.js?v=20261207a"></script>
 </body>
 <!-- 
                     _,)

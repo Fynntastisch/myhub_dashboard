@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#07050c">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261206d">
+<link rel="stylesheet" href="css/style.css?v=20261207a">
 </head>
 <body>
 <div id="login"><div class="card"><div class="logo" style="padding:0 0 14px">MY<b>/</b>HUB</div><h1>Willkommen zurück</h1><p class="muted">Melde dich an, um dein Dashboard zu öffnen.</p>
@@ -40,17 +40,17 @@
 <div class="top"><h1 id="fmt">Finanzen</h1><div class="add" style="margin:0"><button class="x" id="fprev">‹</button><button class="x" id="fnext">›</button></div></div>
 <div class="ntabs" id="ftabs" style="margin-bottom:18px"></div>
 
-<div id="facc" class="grid">
- <div class="card s12"><div class="sum" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))"><div><h3>Übertrag</h3><div class="big" id="fcar"></div></div><div><h3>Einnahmen</h3><div class="big pos" id="fi"></div></div><div><h3>Ausgaben</h3><div class="big neg" id="fo"></div></div><div><h3>Bestand Monatsende</h3><div class="big" id="fb"></div></div></div><p class="muted" id="ftr" style="margin-top:12px;text-align:center"></p></div>
- <div class="card s6"><h3 id="fbh">Buchungen</h3><div id="fl"></div>
+<div id="facc" class="grid" data-lay="finanzen">
+ <div class="card s12 w" data-w="summe" data-t="Übersicht Monat" data-c="12"><div class="sum" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))"><div><h3>Übertrag</h3><div class="big" id="fcar"></div></div><div><h3>Einnahmen</h3><div class="big pos" id="fi"></div></div><div><h3>Ausgaben</h3><div class="big neg" id="fo"></div></div><div><h3>Bestand Monatsende</h3><div class="big" id="fb"></div></div></div><p class="muted" id="ftr" style="margin-top:12px;text-align:center"></p></div>
+ <div class="card s6 w" data-w="buchungen" data-t="Buchungen" data-c="6"><h3 id="fbh">Buchungen</h3><div id="fl"></div>
   <div class="add"><select id="ft" style="max-width:105px"><option value="out">Ausgabe</option><option value="in">Einnahme</option></select><input id="fa" type="number" step="0.01" min="0" placeholder="Betrag €" style="max-width:105px"><select id="fc" style="max-width:130px"></select></div>
   <div class="add"><input id="fd" type="date" style="max-width:150px"><input id="fn" placeholder="Notiz (optional)"><button class="btn" id="fadd">+</button></div></div>
- <div class="card s6"><h3>Ausgaben nach Kategorie</h3><div id="fcat"></div><h3 style="margin-top:20px">Letzte 6 Monate</h3><div id="fch"></div></div>
- <div class="card s6"><h3>Sparziele</h3><div id="gl"></div>
+ <div class="card s6 w" data-w="kategorien" data-t="Ausgaben nach Kategorie" data-c="6"><h3>Ausgaben nach Kategorie</h3><div id="fcat"></div><h3 style="margin-top:20px">Letzte 6 Monate</h3><div id="fch"></div></div>
+ <div class="card s6 w" data-w="sparziele" data-t="Sparziele" data-c="6"><h3>Sparziele</h3><div id="gl"></div>
   <div class="add"><input id="gn" placeholder="Ziel (z. B. Laptop)"><input id="gt" type="number" min="0" placeholder="Betrag €" style="max-width:110px"><button class="btn" id="ga">+</button></div></div>
- <div class="card s6"><h3>Abos &amp; Fixkosten</h3><div id="sl"></div><p id="ssum" style="margin:10px 0 0"></p>
+ <div class="card s6 w" data-w="abos" data-t="Abos &amp; Fixkosten" data-c="6"><h3>Abos &amp; Fixkosten</h3><div id="sl"></div><p id="ssum" style="margin:10px 0 0"></p>
   <div class="add"><input id="sn" placeholder="Name"><input id="sa" type="number" step="0.01" min="0" placeholder="€" style="max-width:90px"><select id="si" style="max-width:110px"><option value="m">monatlich</option><option value="y">jährlich</option></select><button class="btn" id="sadd">+</button></div></div>
- <div class="card s12"><h3>Kontostand abgleichen</h3>
+ <div class="card s12 w" data-w="abgleich" data-t="Kontostand &amp; Umbuchung" data-c="12"><h3>Kontostand abgleichen</h3>
   <div class="add" style="margin-top:0"><input id="fav" type="number" step="0.01" placeholder="Aktueller Kontostand in €" style="max-width:250px"><input id="fad" type="date" style="max-width:160px"><button class="btn" id="fab">Abgleichen</button><button class="btn" id="far" style="background:rgba(255,255,255,.1);box-shadow:none">Abgleich entfernen</button></div>
   <p class="muted" id="fas" style="margin:8px 0 4px"></p>
   <p class="muted" style="margin:0 0 22px">Trag hier ein, wie viel Geld du an diesem Tag wirklich hast (wie in der Bank-App). Ab diesem Tag rechnet MyHub mit deinen Buchungen weiter, auch über den Monatswechsel hinweg. Ältere Buchungen werden rückwärts passend eingerechnet. Buchungen mit Datum bis zu diesem Tag gelten als bereits enthalten. Du kannst jederzeit neu abgleichen.</p>
@@ -59,23 +59,24 @@
   <p class="muted" style="margin-top:6px">Umbuchungen verschieben Geld zwischen Karte und Bargeld. Sie zählen in der Gesamtübersicht nicht als Einnahme oder Ausgabe.</p></div>
 </div>
 
-<div id="ftot" class="grid" style="display:none">
- <div class="card s12"><div class="sum" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))"><div><h3>Übertrag gesamt</h3><div class="big" id="tcar"></div></div><div><h3>Einnahmen</h3><div class="big pos" id="ti"></div></div><div><h3>Ausgaben</h3><div class="big neg" id="to"></div></div><div><h3>Bestand gesamt</h3><div class="big" id="tb"></div></div></div></div>
- <div class="card s6"><h3>Aufteilung: Karte &amp; Bargeld</h3><div id="tsp"></div></div>
- <div class="card s6"><h3>Ausgaben nach Kategorie (gesamt)</h3><div id="tcat"></div></div>
- <div class="card s6"><h3>Einnahmen &amp; Ausgaben – letzte 6 Monate</h3><div id="tch"></div></div>
- <div class="card s6"><h3>Bestandsverlauf – letzte 6 Monate</h3><div id="tbv"></div></div>
+<div id="ftot" class="grid" data-lay="finanzen-gesamt" style="display:none">
+ <div class="card s12 w" data-w="t_summe" data-t="Übersicht gesamt" data-c="12"><div class="sum" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))"><div><h3>Übertrag gesamt</h3><div class="big" id="tcar"></div></div><div><h3>Einnahmen</h3><div class="big pos" id="ti"></div></div><div><h3>Ausgaben</h3><div class="big neg" id="to"></div></div><div><h3>Bestand gesamt</h3><div class="big" id="tb"></div></div></div></div>
+ <div class="card s6 w" data-w="t_aufteilung" data-t="Aufteilung Karte &amp; Bargeld" data-c="6"><h3>Aufteilung: Karte &amp; Bargeld</h3><div id="tsp"></div></div>
+ <div class="card s6 w" data-w="t_kategorien" data-t="Ausgaben nach Kategorie" data-c="6"><h3>Ausgaben nach Kategorie (gesamt)</h3><div id="tcat"></div></div>
+ <div class="card s6 w" data-w="t_chart" data-t="Einnahmen &amp; Ausgaben" data-c="6"><h3>Einnahmen &amp; Ausgaben – letzte 6 Monate</h3><div id="tch"></div></div>
+ <div class="card s6 w" data-w="t_verlauf" data-t="Bestandsverlauf" data-c="6"><h3>Bestandsverlauf – letzte 6 Monate</h3><div id="tbv"></div></div>
 </div>
 </section>
 </main>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.min.js"></script>
-<script src="js/config.js?v=20261206d"></script>
-<script src="js/core.js?v=20261206d"></script>
-<script src="js/edit.js?v=20261206d"></script>
-<script src="js/finanzen.js?v=20261206d"></script>
-<script src="js/suche.js?v=20261206d"></script>
-<script src="js/start.js?v=20261206d"></script>
+<script src="js/config.js?v=20261207a"></script>
+<script src="js/core.js?v=20261207a"></script>
+<script src="js/edit.js?v=20261207a"></script>
+<script src="js/finanzen.js?v=20261207a"></script>
+<script src="js/layout.js?v=20261207a"></script>
+<script src="js/suche.js?v=20261207a"></script>
+<script src="js/start.js?v=20261207a"></script>
 </body>
 <!-- 
                     _,)
