@@ -7,12 +7,14 @@ const pct=p=>{const t=p.tasks||[];return t.length?Math.round(t.filter(x=>x.st===
 function projects(){
  if(cur>=0&&S.projects[cur]){detail();return}
  cur=-1;$("pwrap").style.display="";$("pv").style.display="none";
+ let nid=0;S.projects.forEach(p=>{if(!p.id){p.id="p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);nid=1}});if(nid)save();
  $("pl").innerHTML=S.projects.map((p,i)=>{const t=p.tasks||[],d=t.filter(x=>x.st===2).length;
-  return `<div class="card pj" style="cursor:pointer" onclick="po(${i})"><h2>${esc(p.n)}</h2><p>${esc(p.d||"")}</p><div class="bar"><i style="width:${pct(p)}%"></i></div><div style="display:flex;justify-content:space-between;align-items:center"><span class="muted">${t.length?d+"/"+t.length+" Aufgaben":"Noch keine Aufgaben"} · ${pct(p)}%</span><span><button class="x e" onclick="event.stopPropagation();pe(${i})" title="Bearbeiten">✎</button><button class="x" onclick="event.stopPropagation();pdl(${i})">×</button></span></div></div>`}).join("")||'<p class="muted">Noch keine Projekte.</p>'}
+  return `<div class="card pj w" data-w="${p.id}" data-t="${esc(p.n)}" data-c="4" style="cursor:pointer" onclick="if(!document.body.classList.contains('edit'))po(${i})"><h2>${esc(p.n)}</h2><p>${esc(p.d||"")}</p><div class="bar"><i style="width:${pct(p)}%"></i></div><div style="display:flex;justify-content:space-between;align-items:center"><span class="muted">${t.length?d+"/"+t.length+" Aufgaben":"Noch keine Aufgaben"} · ${pct(p)}%</span><span><button class="x e" onclick="event.stopPropagation();pe(${i})" title="Bearbeiten">✎</button><button class="x" onclick="event.stopPropagation();pdl(${i})">×</button></span></div></div>`}).join("")||'<p class="muted">Noch keine Projekte.</p>';
+ Lay.refresh()}
 window.po=i=>{cur=i;projects()};
 window.pe=i=>{const p=S.projects[i];editItem("Projekt bearbeiten",[{k:"n",label:"Projektname",req:1},{k:"d",label:"Beschreibung",type:"textarea"}],{n:p.n,d:p.d||""},v=>{p.n=v.n;p.d=v.d;save();projects()})};
-window.pdl=i=>{if(!confirm("Projekt samt Aufgaben löschen?"))return;S.projects.splice(i,1);save();projects()};
-$("padd").onclick=()=>{const n=$("pn").value.trim();if(!n)return;S.projects.push({n,d:$("pd").value,p:0,tasks:[]});$("pn").value=$("pd").value="";save();projects()};
+window.pdl=i=>{if(!confirm("Projekt samt Aufgaben löschen?"))return;const id=S.projects[i].id;S.projects.splice(i,1);if(id)Lay.drop("projekte",id);save();projects()};
+$("padd").onclick=()=>{const n=$("pn").value.trim();if(!n)return;S.projects.push({id:"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),n,d:$("pd").value,p:0,tasks:[]});$("pn").value=$("pd").value="";save();projects()};
 
 /* Aufgaben-Darstellung */
 const badges=x=>`<span class="bg" style="--c:${PC[x.pr]}">${PR[x.pr]}</span>`+(x.d?`<span class="bg" style="${daysTo(x.d)<0&&x.st!==2?"--c:#f87171":""}">📅 ${new Date(x.d).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"})}</span>`:"")+(x.l?`<span class="bg" style="--c:var(--p)">${esc(x.l)}</span>`:"")+(x.cl.length?`<span class="bg">☑ ${x.cl.filter(c=>c.done).length}/${x.cl.length}</span>`:"");
@@ -22,11 +24,14 @@ window.tdn=i=>{const x=P().tasks[i];x.st=x.st===2?0:2;save();detail()};
 
 function detail(){
  const p=P(),t=(p.tasks=p.tasks||[]);t.forEach(x=>{x.cl=x.cl||[];x.pr=x.pr??1;x.st=x.st??0});
+ const vw=mob()?"list":view; /* am Handy nur die Liste (das Board braucht Maus-Ziehen) */
  $("pwrap").style.display="none";$("pv").style.display="block";
- $("pv").innerHTML=`<div class="top"><div style="display:flex;gap:12px;align-items:center"><button class="btn" id="pb" style="background:none;border:1px solid var(--line);box-shadow:none">←</button><h1>${esc(p.n)}</h1><button class="x e" id="pen" title="Projekt bearbeiten">✎</button></div><div class="ntabs vt" style="margin:0"><button id="vb" class="${view==="board"?"on":""}">Board</button><button id="vl" class="${view==="list"?"on":""}">Liste</button></div></div>
- <div class="card" style="margin-bottom:18px"><div class="add" style="margin:0"><input id="tn" placeholder="Neue Aufgabe …"><button class="btn" id="ta">Hinzufügen</button></div></div>
- <div id="board" class="kb" style="${view==="board"?"":"display:none"}">${[0,1,2].map(s=>`<div class="kcol" data-s="${s}"><h3>${ST[s]} <span>${t.filter(x=>x.st===s).length}</span></h3>${t.map((x,i)=>x.st===s?card(x,i):"").join("")}</div>`).join("")}</div>
- <div id="plist" class="card" style="${view==="list"?"":"display:none"}"><ul>${t.map(row).join("")||'<p class="muted">Noch keine Aufgaben.</p>'}</ul></div>`;
+ $("pv").innerHTML=`<div class="top"><div style="display:flex;gap:12px;align-items:center"><button class="btn" id="pb" style="background:none;border:1px solid var(--line);box-shadow:none">←</button><h1>${esc(p.n)}</h1><button class="x e" id="pen" title="Projekt bearbeiten">✎</button></div><div class="ntabs vt" style="margin:0"><button id="vb" class="${vw==="board"?"on":""}">Board</button><button id="vl" class="${vw==="list"?"on":""}">Liste</button></div></div>
+ <div class="grid" id="pg2">
+  <div class="card w" data-w="neu" data-t="Neue Aufgabe" data-c="12"><div class="add" style="margin:0"><input id="tn" placeholder="Neue Aufgabe …"><button class="btn" id="ta">Hinzufügen</button></div></div>
+  ${vw==="board"?[0,1,2].map(s=>`<div class="kcol w" data-w="s${s}" data-t="${ST[s]}" data-c="4" data-s="${s}"><h3>${ST[s]} <span>${t.filter(x=>x.st===s).length}</span></h3>${t.map((x,i)=>x.st===s?card(x,i):"").join("")}</div>`).join(""):`<div id="plist" class="card w" data-w="liste" data-t="Aufgabenliste" data-c="12"><ul>${t.map(row).join("")||'<p class="muted">Noch keine Aufgaben.</p>'}</ul></div>`}
+ </div>`;
+ Lay.mount($("pg2"),"projekt-"+vw);Lay.btn($("pv").querySelector(".top"));
  const v=$("pv");
  $("pb").onclick=()=>{cur=-1;projects()};
  $("pen").onclick=()=>pe(cur);

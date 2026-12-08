@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#07050c">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261206d">
+<link rel="stylesheet" href="css/style.css?v=20261207a">
 </head>
 <body>
 <div id="login"><div class="card"><div class="logo" style="padding:0 0 14px">MY<b>/</b>HUB</div><h1>Willkommen zurück</h1><p class="muted">Melde dich an, um dein Dashboard zu öffnen.</p>
@@ -38,22 +38,23 @@
 <div class="mtop"><button class="tgl" id="burger">☰</button><div class="logo"><span class="lt">MY<b>/</b>HUB</span></div><button class="tgl" id="sbtn" style="margin-left:auto" title="Suche">🔍</button></div>
 <section class="page on">
 <div class="top"><h1>Sammlung</h1></div>
-<div class="grid">
- <div class="card s6"><h3>Lesezeichen</h3><input id="bsr" placeholder="🔍 Suchen …"><ul id="bml" style="margin-top:8px"></ul>
+<div class="grid" data-lay="sammlung">
+ <div class="card s6 w" data-w="lesezeichen" data-t="Lesezeichen" data-c="6"><h3>Lesezeichen</h3><input id="bsr" placeholder="🔍 Suchen …"><ul id="bml" style="margin-top:8px"></ul>
   <div class="add"><input id="bu" placeholder="Link (https://…)"><input id="bn" placeholder="Titel (optional)"><input id="bg" placeholder="Tag" style="max-width:100px"><button class="btn" id="ba">+</button></div></div>
- <div class="card s6"><h3>Watchlist</h3><div class="ntabs" id="wtabs"></div><ul id="wl"></ul>
+ <div class="card s6 w" data-w="watchlist" data-t="Watchlist" data-c="6"><h3>Watchlist</h3><div class="ntabs" id="wtabs"></div><ul id="wl"></ul>
   <div class="add"><input id="wt" placeholder="Titel"><select id="wk" style="max-width:110px"><option>Film</option><option>Serie</option><option>Buch</option><option>Spiel</option></select><button class="btn" id="wa">+</button></div></div>
 </div>
 </section>
 </main>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.min.js"></script>
-<script src="js/config.js?v=20261206d"></script>
-<script src="js/core.js?v=20261206d"></script>
-<script src="js/edit.js?v=20261206d"></script>
-<script src="js/sammlung.js?v=20261206d"></script>
-<script src="js/suche.js?v=20261206d"></script>
-<script src="js/start.js?v=20261206d"></script>
+<script src="js/config.js?v=20261207a"></script>
+<script src="js/core.js?v=20261207a"></script>
+<script src="js/edit.js?v=20261207a"></script>
+<script src="js/sammlung.js?v=20261207a"></script>
+<script src="js/layout.js?v=20261207a"></script>
+<script src="js/suche.js?v=20261207a"></script>
+<script src="js/start.js?v=20261207a"></script>
 </body>
 <!-- 
                     _,)

@@ -50,30 +50,7 @@ async function news(){ntabs();const box=$("news");
    return `<a class="nt" href="${esc(i.link)}" target="_blank" rel="noopener"><div class="im" ${img?`style="background-image:url('${esc(img)}')"`:""}></div><div class="tx"><b>${esc(t)}</b><small>${esc(src||ntab)} · ${ago(i.pubDate)}</small></div></a>`}).join("")}
  catch(e){box.textContent="Nachrichten konnten nicht geladen werden."}}
 
-/* ---------- Modulares Layout ---------- */
-const W={hero:["Begrüßung",8],year:["Jahresfortschritt",4],tasks:["Aufgaben",6],events:["Termine",6],st1:["Erledigt",3],st2:["Offen",3],st3:["Projekte",3],st4:["Woche",3],news:["Nachrichten",12],habits:["Gewohnheiten",6],focus:["Fokus-Timer",4],school:["Schule: Jetzt & Danach",6],due:["Hausaufgaben & Klausuren",6],plan:["Heute geplant",6],weather:["Wetter",6],health:["Gesundheit heute",4]};
-const SZ=[3,4,6,8,12],dg=$("dg");
-S.layout=(Array.isArray(S.layout)?S.layout:[]).filter(l=>l&&W[l.id]);
-Object.keys(W).forEach(id=>{if(!S.layout.some(l=>l&&l.id===id))S.layout.push({id,c:W[id][1],on:1})});
-S.layout=(Array.isArray(S.layout)?S.layout:[]).filter(l=>l&&W[l.id]);
-dg.querySelectorAll("[data-w]").forEach(el=>{el.insertAdjacentHTML("afterbegin",'<div class="wt"><button data-a="l" title="Nach vorne">‹</button><button data-a="r" title="Nach hinten">›</button><button data-a="s" title="Breite">↔</button><button data-a="x" title="Ausblenden">×</button></div>');
- el.ondragstart=e=>{e.dataTransfer.setData("text/plain",el.dataset.w);el.classList.add("drag")};
- el.ondragend=()=>{el.classList.remove("drag");dg.querySelectorAll(".over").forEach(o=>o.classList.remove("over"))};
- el.ondragover=e=>{if(document.body.classList.contains("edit")){e.preventDefault();el.classList.add("over")}};
- el.ondragleave=()=>el.classList.remove("over");
- el.ondrop=e=>{e.preventDefault();const a=e.dataTransfer.getData("text/plain"),b=el.dataset.w;if(a===b)return;
-  const i=S.layout.findIndex(l=>l.id===a);if(i<0)return;const it=S.layout.splice(i,1)[0],j=S.layout.findIndex(l=>l.id===b);S.layout.splice(j<0?S.layout.length:j,0,it);save();layout()}});
-function layout(){S.layout.forEach(l=>{const el=dg.querySelector(`[data-w="${l.id}"]`);if(!el)return;el.style.setProperty("--c",l.c);el.style.display=l.on?"":"none";dg.appendChild(el)});
- $("libl").innerHTML=S.layout.filter(l=>!l.on).map(l=>`<button class="btn" onclick="wadd('${l.id}')">+ ${W[l.id][0]}</button>`).join("")||'<span class="muted">Alle Widgets sind sichtbar.</span>'}
-window.wadd=id=>{S.layout.find(l=>l.id===id).on=1;save();layout()};
-dg.addEventListener("click",e=>{const b=e.target.closest(".wt button");if(!b)return;
- const id=b.closest("[data-w]").dataset.w,i=S.layout.findIndex(l=>l.id===id),a=b.dataset.a,L=S.layout;
- if(a==="x")L[i].on=0;
- else if(a==="s")L[i].c=SZ[(SZ.indexOf(L[i].c)+1)%SZ.length];
- else{const d=a==="l"?-1:1;let j=i+d;while(L[j]&&!L[j].on)j+=d;if(L[j]){[L[i],L[j]]=[L[j],L[i]]}}
- save();layout()});
-$("editb").onclick=()=>{const on=document.body.classList.toggle("edit");$("editb").textContent=on?"✓ Fertig":"✎ Anpassen";dg.querySelectorAll("[data-w]").forEach(el=>el.draggable=on)};
-$("lrst").onclick=()=>{S.layout=Object.keys(W).map(id=>({id,c:W[id][1],on:1}));save();layout()};
+/* Layout (Verschieben, Größe, Ausblenden): siehe js/layout.js */
 
 /* ---------- Gewohnheiten ---------- */
 function habits(){const t=ymd(new Date()),days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return ymd(d)});
@@ -93,9 +70,8 @@ $("fs").onclick=()=>{if(tm){clearInterval(tm);tm=null;$("fs").textContent="Weite
   if(left<=0){clearInterval(tm);tm=null;left=1500;fc();S.focus.n++;save();fc();$("ft").textContent="Fertig ✓";$("fs").textContent="Start"}},1000)};
 $("fr").onclick=()=>{clearInterval(tm);tm=null;left=1500;$("ft").textContent="25:00";$("fs").textContent="Start"};
 
-onRender(()=>{S.layout=(Array.isArray(S.layout)?S.layout:[]).filter(l=>l&&W[l.id]);
-Object.keys(W).forEach(id=>{if(!S.layout.some(l=>l&&l.id===id))S.layout.push({id,c:W[id][1],on:1})});S.layout=(Array.isArray(S.layout)?S.layout:[]).filter(l=>l&&W[l.id]);
- tick();progress();tasks();events();gcal();layout();habits();fc();school();due();today();weather();health()});
+onRender(()=>{
+ tick();progress();tasks();events();gcal();habits();fc();school();due();today();weather();health()});
 news();
 
 /* ---------- Schule ---------- */

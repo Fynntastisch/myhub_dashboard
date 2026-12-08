@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#07050c">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261206d">
+<link rel="stylesheet" href="css/style.css?v=20261207a">
 </head>
 <body>
 <div id="login"><div class="card"><div class="logo" style="padding:0 0 14px">MY<b>/</b>HUB</div><h1>Willkommen zurück</h1><p class="muted">Melde dich an, um dein Dashboard zu öffnen.</p>
@@ -38,11 +38,11 @@
 <div class="mtop"><button class="tgl" id="burger">☰</button><div class="logo"><span class="lt">MY<b>/</b>HUB</span></div><button class="tgl" id="sbtn" style="margin-left:auto" title="Suche">🔍</button></div>
 <section class="page on">
 <div class="top"><h1>Planer</h1></div>
-<div class="grid">
- <div class="card s6"><div style="display:flex;justify-content:space-between;align-items:center"><h3 id="pdt" style="margin:0">Heute</h3><div class="add" style="margin:0"><button class="x" id="pprev">‹</button><button class="btn" id="ptoday">Heute</button><button class="x" id="pnext">›</button></div></div>
+<div class="grid" data-lay="planer">
+ <div class="card s6 w" data-w="tagesplan" data-t="Tagesplan" data-c="6"><div style="display:flex;justify-content:space-between;align-items:center"><h3 id="pdt" style="margin:0">Heute</h3><div class="add" style="margin:0"><button class="x" id="pprev">‹</button><button class="btn" id="ptoday">Heute</button><button class="x" id="pnext">›</button></div></div>
   <div id="pbl" style="margin-top:14px"></div>
   <div class="add"><input id="bs" type="time" style="max-width:115px"><input id="be" type="time" style="max-width:115px"><input id="bt" placeholder="Was?"><button class="btn" id="ba">+</button></div></div>
- <div class="card s6"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Wochenrückblick</h3><div class="add" style="margin:0"><button class="x" id="wprev">‹</button><button class="x" id="wnext">›</button></div></div>
+ <div class="card s6 w" data-w="rueckblick" data-t="Wochenrückblick" data-c="6"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="margin:0">Wochenrückblick</h3><div class="add" style="margin:0"><button class="x" id="wprev">‹</button><button class="x" id="wnext">›</button></div></div>
   <p class="muted" id="wlbl" style="margin:10px 0 4px"></p><p id="wst" style="margin-bottom:14px"></p>
   <h3>Was lief gut?</h3><textarea id="wg" rows="3"></textarea>
   <h3 style="margin-top:12px">Was lief nicht gut?</h3><textarea id="wb" rows="3"></textarea>
@@ -52,12 +52,13 @@
 </main>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.min.js"></script>
-<script src="js/config.js?v=20261206d"></script>
-<script src="js/core.js?v=20261206d"></script>
-<script src="js/edit.js?v=20261206d"></script>
-<script src="js/planer.js?v=20261206d"></script>
-<script src="js/suche.js?v=20261206d"></script>
-<script src="js/start.js?v=20261206d"></script>
+<script src="js/config.js?v=20261207a"></script>
+<script src="js/core.js?v=20261207a"></script>
+<script src="js/edit.js?v=20261207a"></script>
+<script src="js/planer.js?v=20261207a"></script>
+<script src="js/layout.js?v=20261207a"></script>
+<script src="js/suche.js?v=20261207a"></script>
+<script src="js/start.js?v=20261207a"></script>
 </body>
 <!-- 
                     _,)

@@ -10,7 +10,7 @@
 <meta name="theme-color" content="#07050c">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=20261206d">
+<link rel="stylesheet" href="css/style.css?v=20261207a">
 </head>
 <body>
 <div id="login"><div class="card"><div class="logo" style="padding:0 0 14px">MY<b>/</b>HUB</div><h1>Willkommen zurück</h1><p class="muted">Melde dich an, um dein Dashboard zu öffnen.</p>
@@ -34,43 +34,43 @@
  <a class="ni" href="einstellungen.html"><i>⚙</i><span>Einstellungen</span></a>
  <button class="prof" id="prof"><span class="av" id="av">?</span><div><b id="pname">Dein Name</b><small>Einstellungen</small></div></button>
 </nav>
-<main class="wide">
+<main>
 <div class="mtop"><button class="tgl" id="burger">☰</button><div class="logo"><span class="lt">MY<b>/</b>HUB</span></div><button class="tgl" id="sbtn" style="margin-left:auto" title="Suche">🔍</button></div>
 <section class="page on">
- <div class="top"><h1>Übersicht</h1><button class="btn" id="editb">✎ Anpassen</button></div>
- <div class="card" id="lib"><h3>Widget-Bibliothek – ziehe Widgets per Maus oder nutze die Pfeile (‹ ›), ↔ ändert die Breite</h3><div id="libl"></div><button class="btn" id="lrst" style="margin-top:10px;background:none;border:1px solid var(--line);box-shadow:none">Layout zurücksetzen</button></div>
- <div class="grid" id="dg">
-  <div class="card hero w" data-w="hero"><h1 id="greet"></h1><div class="clock" id="clock"></div><div class="date" id="date"></div></div>
-  <div class="card s4 stat w" data-w="year"><h3>Jahresfortschritt</h3>
+ <div class="top"><h1>Übersicht</h1></div>
+ <div class="grid" id="dg" data-lay="index">
+  <div class="card hero w" data-w="hero" data-t="Begrüßung" data-c="8"><h1 id="greet"></h1><div class="clock" id="clock"></div><div class="date" id="date"></div></div>
+  <div class="card s4 stat w" data-w="year" data-t="Jahresfortschritt" data-c="4"><h3>Jahresfortschritt</h3>
    <svg class="ring" viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="10"/><circle id="yr" cx="60" cy="60" r="50" fill="none" style="stroke:var(--p);filter:drop-shadow(0 0 6px var(--p))" stroke-width="10" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="314" transform="rotate(-90 60 60)" /><text id="yrt" x="60" y="67" text-anchor="middle" fill="#fff" font-size="22" font-family="Space Grotesk" font-weight="700"></text></svg>
    <p class="muted" id="yrs" style="text-align:center;margin-top:8px"></p></div>
-  <div class="card s6 w" data-w="tasks"><h3>Aufgaben</h3><ul id="tl"></ul><div id="tpj"></div>
+  <div class="card s6 w" data-w="tasks" data-t="Aufgaben" data-c="6"><h3>Aufgaben</h3><ul id="tl"></ul><div id="tpj"></div>
    <div class="add"><input id="tin" placeholder="Neue Aufgabe …"><button class="btn" id="tadd">+</button></div>
    <div class="add" style="margin-top:8px"><select id="tpr"><option value="0">Prio niedrig</option><option value="1" selected>Prio mittel</option><option value="2">Prio hoch</option></select><input id="tdd" type="date"><select id="trp"><option value="">einmalig</option><option value="d">täglich</option><option value="w">wöchentlich</option><option value="m">monatlich</option></select></div></div>
-  <div class="card s6 w" data-w="events"><h3>Anstehende Termine</h3><div id="evl"></div></div>
-  <div class="card s3 stat w" data-w="st1"><h3>Erledigt</h3><div class="big" id="s1"></div><div class="bar"><i id="b1"></i></div><small>der Aufgaben</small></div>
-  <div class="card s3 stat w" data-w="st2"><h3>Offen</h3><div class="big" id="s2"></div><small>Aufgaben</small></div>
-  <div class="card s3 stat w" data-w="st3"><h3>Projekte</h3><div class="big" id="s3"></div><small id="s3s"></small></div>
-  <div class="card s3 stat w" data-w="st4"><h3>Woche</h3><div class="big" id="s4"></div><div class="bar"><i id="b4"></i></div><small>der Woche vorbei</small></div>
-  <div class="card s12 news w" data-w="news"><h3>Aktuelle Nachrichten</h3><div class="ntabs" id="ntabs"></div><div id="news" class="ngrid muted">Lade …</div></div>
-  <div class="card w" data-w="school"><h3>Schule: Jetzt &amp; Danach</h3><div id="sc"></div></div>
-  <div class="card w" data-w="due"><h3>Hausaufgaben &amp; Klausuren</h3><div id="du"></div></div>
-  <div class="card w" data-w="health"><h3>Gesundheit heute</h3><div id="hw2"></div></div>
-  <div class="card w" data-w="weather"><h3>Wetter</h3><div id="wx" class="muted">Lade …</div></div>
-  <div class="card w" data-w="plan"><h3>Heute geplant</h3><div id="pl2"></div></div>
-  <div class="card w" data-w="habits"><h3>Gewohnheiten</h3><ul id="hl"></ul><div class="add"><input id="hin" placeholder="Neue Gewohnheit …"><button class="btn" id="hadd">+</button></div></div>
-  <div class="card w" data-w="focus"><h3>Fokus-Timer</h3><div class="big" id="ft" style="font-size:2.8rem;text-align:center">25:00</div><div style="display:flex;gap:8px;justify-content:center;margin:12px 0"><button class="btn" id="fs">Start</button><button class="btn" id="fr" style="background:rgba(255,255,255,.1);box-shadow:none">Reset</button></div><p class="muted" id="fc" style="text-align:center"></p></div>
+  <div class="card s6 w" data-w="events" data-t="Termine" data-c="6"><h3>Anstehende Termine</h3><div id="evl"></div></div>
+  <div class="card s3 stat w" data-w="st1" data-t="Erledigt" data-c="3"><h3>Erledigt</h3><div class="big" id="s1"></div><div class="bar"><i id="b1"></i></div><small>der Aufgaben</small></div>
+  <div class="card s3 stat w" data-w="st2" data-t="Offen" data-c="3"><h3>Offen</h3><div class="big" id="s2"></div><small>Aufgaben</small></div>
+  <div class="card s3 stat w" data-w="st3" data-t="Projekte" data-c="3"><h3>Projekte</h3><div class="big" id="s3"></div><small id="s3s"></small></div>
+  <div class="card s3 stat w" data-w="st4" data-t="Woche" data-c="3"><h3>Woche</h3><div class="big" id="s4"></div><div class="bar"><i id="b4"></i></div><small>der Woche vorbei</small></div>
+  <div class="card s12 news w" data-w="news" data-t="Nachrichten" data-c="12"><h3>Aktuelle Nachrichten</h3><div class="ntabs" id="ntabs"></div><div id="news" class="ngrid muted">Lade …</div></div>
+  <div class="card w" data-w="habits" data-t="Gewohnheiten" data-c="6"><h3>Gewohnheiten</h3><ul id="hl"></ul><div class="add"><input id="hin" placeholder="Neue Gewohnheit …"><button class="btn" id="hadd">+</button></div></div>
+  <div class="card w" data-w="focus" data-t="Fokus-Timer" data-c="4"><h3>Fokus-Timer</h3><div class="big" id="ft" style="font-size:2.8rem;text-align:center">25:00</div><div style="display:flex;gap:8px;justify-content:center;margin:12px 0"><button class="btn" id="fs">Start</button><button class="btn" id="fr" style="background:rgba(255,255,255,.1);box-shadow:none">Reset</button></div><p class="muted" id="fc" style="text-align:center"></p></div>
+  <div class="card w" data-w="school" data-t="Schule: Jetzt &amp; Danach" data-c="6"><h3>Schule: Jetzt &amp; Danach</h3><div id="sc"></div></div>
+  <div class="card w" data-w="due" data-t="Hausaufgaben &amp; Klausuren" data-c="6"><h3>Hausaufgaben &amp; Klausuren</h3><div id="du"></div></div>
+  <div class="card w" data-w="plan" data-t="Heute geplant" data-c="6"><h3>Heute geplant</h3><div id="pl2"></div></div>
+  <div class="card w" data-w="weather" data-t="Wetter" data-c="6"><h3>Wetter</h3><div id="wx" class="muted">Lade …</div></div>
+  <div class="card w" data-w="health" data-t="Gesundheit heute" data-c="4"><h3>Gesundheit heute</h3><div id="hw2"></div></div>
  </div>
 </section>
 </main>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.58.0/dist/umd/supabase.min.js"></script>
-<script src="js/config.js?v=20261206d"></script>
-<script src="js/core.js?v=20261206d"></script>
-<script src="js/edit.js?v=20261206d"></script>
-<script src="js/uebersicht.js?v=20261206d"></script>
-<script src="js/suche.js?v=20261206d"></script>
-<script src="js/start.js?v=20261206d"></script>
+<script src="js/config.js?v=20261207a"></script>
+<script src="js/core.js?v=20261207a"></script>
+<script src="js/edit.js?v=20261207a"></script>
+<script src="js/uebersicht.js?v=20261207a"></script>
+<script src="js/layout.js?v=20261207a"></script>
+<script src="js/suche.js?v=20261207a"></script>
+<script src="js/start.js?v=20261207a"></script>
 </body>
 <!-- 
                     _,)
