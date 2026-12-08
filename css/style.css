@@ -145,7 +145,7 @@ nav{overflow-y:auto;scrollbar-width:none}
 main.wide{max-width:none}
 .chg{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
 .chb{background:rgba(0,0,0,.2);border:1px solid var(--line);border-radius:14px;padding:14px}
-html,body{overflow-x:hidden;-webkit-text-size-adjust:100%}
+html,body{overflow-x:hidden;overflow-x:clip;-webkit-text-size-adjust:100%}
 .grid>*,main{min-width:0}
 @media(max-width:900px){
  input,select,textarea{font-size:16px}
