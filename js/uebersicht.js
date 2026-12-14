@@ -39,7 +39,8 @@ async function gcal(){
 
 const FEEDS={Welt:"https://www.tagesschau.de/index~rss2.xml",Technik:"https://www.heise.de/rss/heise-atom.xml",
 "Autos & Motorräder":"https://news.google.com/rss/search?q="+encodeURIComponent("Auto OR Motorrad")+"&hl=de&gl=DE&ceid=DE:de",
-Gaming:"https://news.google.com/rss/search?q="+encodeURIComponent("Gaming OR Videospiele")+"&hl=de&gl=DE&ceid=DE:de"};
+Gaming:"https://news.google.com/rss/search?q="+encodeURIComponent("Gaming OR Videospiele")+"&hl=de&gl=DE&ceid=DE:de",
+"Aktien & Finanzen":"https://news.google.com/rss/search?q="+encodeURIComponent("Aktien OR Börse OR DAX OR Finanzen")+"&hl=de&gl=DE&ceid=DE:de"};
 let ntab=Object.keys(FEEDS)[0];const ncache={};
 const ago=d=>{const m=Math.max(0,(Date.now()-new Date(d.replace(" ","T")+"Z"))/6e4);return m<60?"vor "+Math.round(m)+" Min.":m<1440?"vor "+Math.round(m/60)+" Std.":"vor "+Math.round(m/1440)+" Tg."};
 function ntabs(){$("ntabs").innerHTML=Object.keys(FEEDS).map(k=>`<button class="${k===ntab?"on":""}" onclick="ntab=this.textContent;news()">${esc(k)}</button>`).join("")}
