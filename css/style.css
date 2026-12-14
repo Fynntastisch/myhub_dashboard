@@ -79,6 +79,12 @@ body.edit .w[data-vert].ov-b{box-shadow:inset 0 7px 0 var(--p),0 0 30px rgba(var
 .gh{position:fixed;z-index:200;pointer-events:none;background:linear-gradient(135deg,var(--p),var(--p2));color:#fff;padding:6px 14px;border-radius:10px;font:500 .85rem Inter;box-shadow:0 8px 24px rgba(0,0,0,.5)}
 .lib{display:none;grid-column:1/-1;order:-1}body.edit .lib{display:block}.lib p{margin-bottom:8px}.lib .ll{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.lib .btn{background:rgba(255,255,255,.08);box-shadow:none}
 body.edit .w>.wt+*{margin-top:26px}
+/* Noten */
+.gsub{padding:10px 0;border-bottom:1px solid var(--line)}.gsub:last-of-type{border:0}
+.gsh{display:flex;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap}.gsh b{flex:1;min-width:80px}.gsh select{width:auto;max-width:160px;padding:4px 8px;font-size:.78rem}.gavg{font-weight:700;font-size:1.05rem}
+.gl{display:flex;gap:10px;padding:2px 0;font-size:.9rem}.gl>.muted{width:72px;flex:none}.gl>span:last-child{flex:1;min-width:0}
+.gtot{display:flex;align-items:baseline;gap:10px;margin-bottom:8px;flex-wrap:wrap}.gtot b{font-size:1.9rem}
+.gcfg{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}.gcfg select{width:auto;max-width:130px}
 /* Seitenleiste einrichten (Einstellungen) */
 .ne{display:flex;flex-direction:column;gap:12px;margin-bottom:12px}
 .nc{border:1px solid var(--line);border-radius:14px;padding:10px;background:rgba(255,255,255,.03)}.nc.pool{border-style:dashed}

@@ -28,15 +28,32 @@ window.exx=i=>{S.exams.splice(i,1);save();ex()};
 window.exe=i=>{const e=S.exams[i];editItem("Klausur bearbeiten",[{k:"s",label:"Fach",req:1},{k:"d",label:"Datum",type:"date",req:1},{k:"t",label:"Thema"}],{s:e.s,d:e.d,t:e.t||""},v=>{Object.assign(e,v);save();ex()})};
 add("exa",()=>{if(!$("exs").value.trim()||!$("exd").value)return;S.exams.push({s:$("exs").value.trim(),d:$("exd").value,t:$("ext").value.trim()});$("ext").value="";save();ex()});
 
-/* Noten: Durchschnitt pro Fach (gewichtet) und gesamt */
-function gr(){const g={};S.grades.forEach((x,i)=>(g[x.s]=g[x.s]||[]).push({...x,i}));
- const avgs=[];
- $("grl").innerHTML=Object.keys(g).sort().map(f=>{const a=g[f].reduce((s,x)=>s+x.n*x.w,0)/g[f].reduce((s,x)=>s+x.w,0);avgs.push(a);
-  return `<div class="ev"><b>${esc(f)}</b><span>Ø ${fmt1(a)} · ${g[f].map(x=>`<span class="gr">${String(x.n).replace(".",",")}${x.w>1?"²":""}<button class="x e" onclick="gre(${x.i})" title="Bearbeiten">✎</button><button class="x" onclick="grx(${x.i})">×</button></span>`).join("")}</span></div>`}).join("")||'<p class="muted">Noch keine Noten.</p>';
- $("gro").textContent=avgs.length?"Gesamtdurchschnitt: "+fmt1(avgs.reduce((s,x)=>s+x,0)/avgs.length)+" (Mittel der Fächer, ² = doppelt gewertet)":""}
+/* Noten: je Fach Arbeiten und mündliche Noten getrennt gemittelt, dann gewichtet; Gesamtdurchschnitt = Mittel aller Fachnoten */
+const GW=[[50,"50 : 50"],[60,"60 : 40"],[70,"70 : 30"],[80,"80 : 20"],[40,"40 : 60"],[30,"30 : 70"],[33.33,"1 : 2"],[66.67,"2 : 1"]]; /* Anteil Arbeiten in % */
+const gcfg=()=>{const c=S.gradeCfg=S.gradeCfg&&typeof S.gradeCfg==="object"?S.gradeCfg:{};if(!(c.a>0&&c.a<100))c.a=50;if(!c.subj||typeof c.subj!=="object")c.subj={};return c};
+const avgW=a=>a.length?a.reduce((s,x)=>s+x.n*x.w,0)/a.reduce((s,x)=>s+x.w,0):null;
+const gcol=n=>n<2.5?"#4ade80":n<4.5?"#fbbf24":"#f87171";
+const fmtN=n=>String(n).replace(".",",");
+function gr(){const c=gcfg(),g={};
+ S.grades.forEach((x,i)=>(g[x.s]=g[x.s]||[]).push({...x,i}));
+ const fs=Object.keys(g).sort((a,b)=>a.localeCompare(b,"de")),avgs=[];
+ const chip=x=>`<span class="gr" style="color:${gcol(x.n)}">${fmtN(x.n)}${x.w>1?"²":""}<button class="x e" onclick="gre(${x.i})" title="Bearbeiten">✎</button><button class="x" onclick="grx(${x.i})" title="Löschen">×</button></span>`;
+ const line=(lab,arr,av)=>`<div class="gl"><span class="muted">${lab}</span><span>${arr.length?`<b>Ø ${fmt1(av)}</b> · ${arr.map(chip).join("")}`:'<span class="muted">–</span>'}</span></div>`;
+ $("grl").innerHTML=fs.map((f,k)=>{const L=g[f],A=L.filter(x=>x.t!=="m"),M=L.filter(x=>x.t==="m"),a=avgW(A),m=avgW(M),own=c.subj[f],p=own>0?own:c.a;
+  const avg=a!=null&&m!=null?(a*p+m*(100-p))/100:(a!=null?a:m);avgs.push(avg);
+  return `<div class="gsub"><div class="gsh"><b>${esc(f)}</b><select class="gws" data-k="${k}" title="Gewichtung Arbeiten : Mündlich für dieses Fach"><option value="">Standard (${(GW.find(x=>x[0]===c.a)||[0,c.a+" %"])[1]})</option>${GW.map(x=>`<option value="${x[0]}" ${own===x[0]?"selected":""}>${x[1]}</option>`).join("")}</select><span class="gavg" style="color:${gcol(avg)}">Ø ${fmt1(avg)}</span></div>${line("Arbeiten",A,a)}${line("Mündlich",M,m)}</div>`}).join("")||'<p class="muted">Noch keine Noten.</p>';
+ $("grl").dataset.f=JSON.stringify(fs);
+ $("grdl").innerHTML=fs.map(f=>`<option value="${esc(f)}">`).join("");
+ $("grg").innerHTML=GW.map(x=>`<option value="${x[0]}" ${x[0]===c.a?"selected":""}>${x[1]}</option>`).join("");
+ const tot=avgs.length?avgs.reduce((s,x)=>s+x,0)/avgs.length:null;
+ $("gro").innerHTML=tot==null?"":`<div class="gtot"><span class="muted">Gesamtdurchschnitt</span><b style="color:${gcol(tot)}">${fmt1(tot)}</b><small class="muted">Mittel aus ${avgs.length} ${avgs.length===1?"Fach":"Fächern"} · ² = doppelt gewertet</small></div>`}
+$("grl").addEventListener("change",e=>{const s=e.target.closest(".gws");if(!s)return;
+ const f=JSON.parse($("grl").dataset.f||"[]")[+s.dataset.k];if(f===undefined)return;
+ const c=gcfg();if(s.value==="")delete c.subj[f];else c.subj[f]=+s.value;save();gr()});
+$("grg").onchange=()=>{gcfg().a=+$("grg").value;save();gr()};
 window.grx=i=>{S.grades.splice(i,1);save();gr()};
-window.gre=i=>{const x=S.grades[i];editItem("Note bearbeiten",[{k:"s",label:"Fach",req:1},{k:"n",label:"Note (1–6)",type:"number",req:1},{k:"w",label:"Gewichtung",type:"select",opts:[[1,"einfach"],[2,"doppelt"]]}],{s:x.s,n:x.n,w:x.w},v=>{if(!(v.n>=1&&v.n<=6))return;Object.assign(x,{s:v.s,n:v.n,w:+v.w});save();gr()})};
-add("gra",()=>{const n=parseFloat($("grn").value.replace(",","."));const f=$("grs").value.trim();if(!f||!(n>=1&&n<=6))return;S.grades.push({s:f,n,w:+$("grw").value});$("grn").value="";save();gr()});
+window.gre=i=>{const x=S.grades[i];editItem("Note bearbeiten",[{k:"s",label:"Fach",req:1},{k:"n",label:"Note (1–6)",type:"number",req:1},{k:"t",label:"Art",type:"select",opts:[["a","Arbeit (Klassenarbeit/Klausur)"],["m","Mündlich"]]},{k:"w",label:"Gewichtung",type:"select",opts:[[1,"einfach"],[2,"doppelt"]]}],{s:x.s,n:x.n,t:x.t==="m"?"m":"a",w:x.w},v=>{if(!(v.n>=1&&v.n<=6))return;Object.assign(x,{s:v.s,n:v.n,t:v.t,w:+v.w});save();gr()})};
+add("gra",()=>{const n=parseFloat($("grn").value.replace(",","."));const f=$("grs").value.trim();if(!f||!(n>=1&&n<=6))return;S.grades.push({s:f,n,t:$("grt").value,w:+$("grw").value});$("grn").value="";save();gr()});
 
 /* Karteikarten */
 let kcur=-1,kshow=false;
