@@ -6,6 +6,10 @@ let S={name:"",cal:"",key:"",tasks:[],projects:[],events:[],notes:"",tt:{},layou
 try{S={...S,...JSON.parse(localStorage.getItem("hub")||"{}")}}catch(e){}
 let sb=null,uid=null,cloudOn=false,pt;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+/* Wasser: gespeichert in ml (h.wml); alte Werte in Gläsern (h.water) werden umgerechnet */
+const WGL=()=>S.glassMl>0?S.glassMl:250,WGOAL=()=>S.waterGoal>0?S.waterGoal:2000,wml=h=>h.wml!=null?h.wml:(h.water||0)*WGL();
+const fmtW=ml=>ml>=1000?(Math.round(ml/10)/100).toString().replace(".",",")+" l":Math.round(ml)+" ml";
+const fmtG=ml=>{const g=Math.round(ml/WGL()*10)/10;return String(g).replace(".",",")+(g===1?" Glas":" Gläser")};
 const DEFT=["08:00-08:45","08:45-09:30","09:50-10:35","10:35-11:20","11:40-12:25","12:25-13:10","13:30-14:15","14:15-15:00"];
 const daysTo=d=>{const t=new Date();t.setHours(0,0,0,0);return Math.round((new Date(d+"T00:00:00")-t)/864e5)};
 const dl=n=>n===0?"heute":n===1?"morgen":n<0?"überfällig":"in "+n+" Tg.";
