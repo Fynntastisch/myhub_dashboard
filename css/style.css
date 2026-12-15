@@ -85,6 +85,12 @@ body.edit .w>.wt+*{margin-top:26px}
 .gl{display:flex;gap:10px;padding:2px 0;font-size:.9rem}.gl>.muted{width:72px;flex:none}.gl>span:last-child{flex:1;min-width:0}
 .gtot{display:flex;align-items:baseline;gap:10px;margin-bottom:8px;flex-wrap:wrap}.gtot b{font-size:1.9rem}
 .gcfg{display:flex;align-items:center;gap:10px;margin-top:14px;flex-wrap:wrap}.gcfg select{width:auto;max-width:130px}
+/* Datenbank-Seite */
+.dbr{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:.92rem}.dbr:last-of-type{border:0}.dbr span{color:var(--mut);min-width:0;overflow-wrap:anywhere}.dbr b{font-weight:500;text-align:right}
+.dst{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}
+.dbt{width:100%;border-collapse:collapse;font-size:.9rem}.dbt th,.dbt td{padding:8px;border-bottom:1px solid var(--line);text-align:left}.dbt th{color:var(--mut);font-weight:500;font-size:.72rem;text-transform:uppercase;letter-spacing:.08em}.dbt .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.dbt tr[data-k]{cursor:pointer}.dbt tr[data-k]:hover{background:rgba(255,255,255,.05)}
+.dbb{height:6px;min-width:60px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden}.dbb i{display:block;height:100%;background:linear-gradient(90deg,var(--p),var(--p2));border-radius:3px}
+.dbpre{max-height:340px;overflow:auto;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:12px;padding:12px;font:12px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;word-break:break-all}
 /* Seitenleiste einrichten (Einstellungen) */
 .ne{display:flex;flex-direction:column;gap:12px;margin-bottom:12px}
 .nc{border:1px solid var(--line);border-radius:14px;padding:10px;background:rgba(255,255,255,.03)}.nc.pool{border-style:dashed}

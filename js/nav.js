@@ -7,7 +7,7 @@ const PAGES=[
  {id:"kalender",f:"kalender.html",i:"▦",t:"Kalender"},{id:"notizen",f:"notizen.html",i:"✎",t:"Notizen"},
  {id:"schule",f:"schule.html",i:"❖",t:"Schule"},{id:"planer",f:"planer.html",i:"◷",t:"Planer"},
  {id:"sammlung",f:"sammlung.html",i:"★",t:"Sammlung"},{id:"gesundheit",f:"gesundheit.html",i:"♥",t:"Gesundheit"},
- {id:"finanzen",f:"finanzen.html",i:"€",t:"Finanzen"},{id:"einstellungen",f:"einstellungen.html",i:"⚙",t:"Einstellungen"}];
+ {id:"finanzen",f:"finanzen.html",i:"€",t:"Finanzen"},{id:"datenbank",f:"datenbank.html",i:"⛁",t:"Datenbank"},{id:"einstellungen",f:"einstellungen.html",i:"⚙",t:"Einstellungen"}];
 const PG={};PAGES.forEach(p=>PG[p.id]=p);
 const CUR=(location.pathname.split("/").pop()||"index.html");
 
