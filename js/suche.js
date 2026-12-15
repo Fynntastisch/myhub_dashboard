@@ -1,6 +1,6 @@
 /* suche.js – Schnellsuche (Strg+K) über Seiten, Notizen, Aufgaben, Projekte und mehr */
 (()=>{
-const NAV=[["Übersicht","index.html"],["Projekte","projekte.html"],["Kalender","kalender.html"],["Notizen","notizen.html"],["Schule","schule.html"],["Planer","planer.html"],["Sammlung","sammlung.html"],["Gesundheit","gesundheit.html"],["Finanzen","finanzen.html"],["Einstellungen","einstellungen.html"]];
+const NAV=[["Übersicht","index.html"],["Projekte","projekte.html"],["Kalender","kalender.html"],["Notizen","notizen.html"],["Schule","schule.html"],["Planer","planer.html"],["Sammlung","sammlung.html"],["Gesundheit","gesundheit.html"],["Finanzen","finanzen.html"],["Datenbank","datenbank.html"],["Einstellungen","einstellungen.html"]];
 const box=document.createElement("div");box.className="sm";
 box.innerHTML='<div class="card sb"><input id="sq" placeholder="Suchen … (Seiten, Notizen, Aufgaben, Projekte, Lesezeichen)" autocomplete="off"><div id="sres" style="margin-top:10px"></div></div>';
 document.body.appendChild(box);
