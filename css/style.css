@@ -34,9 +34,9 @@ main{padding:28px;max-width:none;width:100%}
 .hero h1{font-size:2rem;position:relative;z-index:1}.clock{font:700 3.6rem "Space Grotesk";line-height:1.1;margin-top:10px;position:relative;z-index:1;text-shadow:0 0 30px rgba(var(--pr),.7)}
 .date{color:#cdbfe8;position:relative;z-index:1}
 .s4{grid-column:span 4}.s6{grid-column:span 6}.s3{grid-column:span 3}.s12{grid-column:span 12}
-.stat .big{font-size:2.2rem;font-weight:700}.stat small{color:var(--mut)}
+.stat .big{font-size:2.2rem;font-weight:700}.fe2{display:flex;justify-content:space-between;gap:10px;font-size:.85rem;color:var(--mut);padding-top:6px}.stat small{color:var(--mut)}
 .bar{height:8px;background:rgba(255,255,255,.08);border-radius:9px;overflow:hidden;margin:10px 0 4px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--p2),var(--p));border-radius:9px;box-shadow:0 0 12px var(--p)}
-.ring{width:110px;height:110px;margin:auto;display:block}
+.ring{width:110px;height:110px;margin:auto;display:block;overflow:visible;filter:drop-shadow(0 0 6px var(--p))}
 ul{list-style:none;padding:0}
 li.row{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid rgba(255,255,255,.05)}
 li.row span{flex:1}li.done span{text-decoration:line-through;color:var(--mut)}

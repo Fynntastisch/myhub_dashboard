@@ -9,7 +9,15 @@ function progress(){const n=new Date(),y=n.getFullYear(),a=new Date(y,0,1),e=new
  const p=(n-a)/(e-a),left=Math.ceil((e-n)/864e5);
  $("yr").style.strokeDashoffset=314*(1-p);$("yrt").textContent=Math.round(p*100)+"%";$("yrs").textContent="Noch "+left+" Tage in "+y;
  const d=(n.getDay()+6)%7,w=(d+(n.getHours()*60+n.getMinutes())/1440)/7;
- $("s4").textContent=Math.round(w*100)+"%";$("b4").style.width=w*100+"%"}
+ $("s4").textContent=Math.round(w*100)+"%";$("b4").style.width=w*100+"%";fest()}
+/* Nächster Feiertag / nächstes Fest (Feiertage in NRW plus beliebte Feste) */
+function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451);return new Date(y,Math.floor((h+l-7*m+114)/31)-1,(h+l-7*m+114)%31+1)}
+function holidays(y){const E=easter(y),o=n=>new Date(y,E.getMonth(),E.getDate()+n),D=(m,d)=>new Date(y,m-1,d);
+ return[["🎆","Neujahr",D(1,1)],["🎭","Rosenmontag",o(-48)],["💝","Valentinstag",D(2,14)],["✝️","Karfreitag",o(-2)],["🐣","Ostersonntag",o(0)],["🐰","Ostermontag",o(1)],["🛠️","Tag der Arbeit",D(5,1)],["☁️","Christi Himmelfahrt",o(39)],["🕊️","Pfingstsonntag",o(49)],["🕊️","Pfingstmontag",o(50)],["⛪","Fronleichnam",o(60)],["🇩🇪","Tag der Deutschen Einheit",D(10,3)],["🎃","Halloween",D(10,31)],["🕯️","Allerheiligen",D(11,1)],["🎅","Nikolaus",D(12,6)],["🎄","Heiligabend",D(12,24)],["🎁","1. Weihnachtstag",D(12,25)],["🎁","2. Weihnachtstag",D(12,26)],["🥂","Silvester",D(12,31)]]}
+function fest(){const n=new Date(),t=new Date(n.getFullYear(),n.getMonth(),n.getDate()),y=n.getFullYear();
+ const L=[...holidays(y),...holidays(y+1)].filter(x=>x[2]>=t).sort((a,b)=>a[2]-b[2]);if(!L.length)return;
+ const dl=x=>Math.round((x[2]-t)/864e5),fd=x=>x[2].toLocaleDateString("de-DE",{weekday:"short",day:"2-digit",month:"2-digit"}),f=L[0],d=dl(f);
+ $("fe").innerHTML=`<div class="big">${d===0?"Heute!":d===1?"Morgen":d}</div><small>${d>1?"Tage bis ":""}${f[0]} ${f[1]} · ${fd(f)}</small>`+L.slice(1,3).map(x=>`<div class="fe2"><span>${x[0]} ${x[1]}</span><span>in ${dl(x)} Tg.</span></div>`).join("")}
 progress();setInterval(progress,60000);
 
 function tasks(){
