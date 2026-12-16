@@ -13,11 +13,11 @@ function projects(){
  Lay.refresh()}
 window.po=i=>{cur=i;projects()};
 window.pe=i=>{const p=S.projects[i];editItem("Projekt bearbeiten",[{k:"n",label:"Projektname",req:1},{k:"d",label:"Beschreibung",type:"textarea"}],{n:p.n,d:p.d||""},v=>{p.n=v.n;p.d=v.d;save();projects()})};
-window.pdl=i=>{if(!confirm("Projekt samt Aufgaben löschen?"))return;const id=S.projects[i].id;S.projects.splice(i,1);if(id)Lay.drop("projekte",id);save();projects()};
+window.pdl=i=>{if(!confirm("Projekt samt Aufgaben löschen?"))return;const id=S.projects[i].id;Files.purge(...(S.projects[i].tasks||[]));S.projects.splice(i,1);if(id)Lay.drop("projekte",id);save();projects()};
 $("padd").onclick=()=>{const n=$("pn").value.trim();if(!n)return;S.projects.push({id:"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),n,d:$("pd").value,p:0,tasks:[]});$("pn").value=$("pd").value="";save();projects()};
 
 /* Aufgaben-Darstellung */
-const badges=x=>`<span class="bg" style="--c:${PC[x.pr]}">${PR[x.pr]}</span>`+(x.d?`<span class="bg" style="${daysTo(x.d)<0&&x.st!==2?"--c:#f87171":""}">📅 ${new Date(x.d).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"})}</span>`:"")+(x.l?`<span class="bg" style="--c:var(--p)">${esc(x.l)}</span>`:"")+(x.cl.length?`<span class="bg">☑ ${x.cl.filter(c=>c.done).length}/${x.cl.length}</span>`:"");
+const badges=x=>`<span class="bg" style="--c:${PC[x.pr]}">${PR[x.pr]}</span>`+(x.d?`<span class="bg" style="${daysTo(x.d)<0&&x.st!==2?"--c:#f87171":""}">📅 ${new Date(x.d).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"})}</span>`:"")+(x.l?`<span class="bg" style="--c:var(--p)">${esc(x.l)}</span>`:"")+(x.cl.length?`<span class="bg">☑ ${x.cl.filter(c=>c.done).length}/${x.cl.length}</span>`:"")+(x.files&&x.files.length?`<span class="bg">📎 ${x.files.length}</span>`:"");
 const card=(x,i)=>`<div class="tk" draggable="true" data-i="${i}"><b>${esc(x.t)}</b>${badges(x)}</div>`;
 const row=(x,i)=>`<li class="row tr ${x.st===2?"done":""}" data-i="${i}"><input type="checkbox" ${x.st===2?"checked":""} onchange="tdn(${i})"><span>${esc(x.t)}</span><div>${badges(x)}</div></li>`;
 window.tdn=i=>{const x=P().tasks[i];x.st=x.st===2?0:2;save();detail()};
@@ -44,7 +44,7 @@ function detail(){
   c.ondrop=e=>{e.preventDefault();const i=+e.dataTransfer.getData("text/plain");if(t[i]){t[i].st=+c.dataset.s;save();detail()}}})}
 
 /* Aufgaben-Fenster (alle Felder direkt bearbeitbar) */
-function openT(i){tc=i;const x=P().tasks[i];$("mt").value=x.t;$("ms").value=x.st;$("mp").value=x.pr;$("md").value=x.d||"";$("ml").value=x.l||"";$("mn").value=x.n||"";cl();$("tm").style.display="flex"}
+function openT(i){tc=i;const x=P().tasks[i];$("mt").value=x.t;$("ms").value=x.st;$("mp").value=x.pr;$("md").value=x.d||"";$("ml").value=x.l||"";$("mn").value=x.n||"";cl();Files.mount($("mfi"),x);$("tm").style.display="flex"}
 function cl(){const x=P().tasks[tc];$("mcl").innerHTML=x.cl.map((c,j)=>`<li class="row ${c.done?"done":""}"><input type="checkbox" ${c.done?"checked":""} onchange="cck(${j})"><span>${esc(c.t)}</span><button class="x e" onclick="cce(${j})" title="Bearbeiten">✎</button><button class="x" onclick="ccx(${j})">×</button></li>`).join("")}
 window.cck=j=>{const c=P().tasks[tc].cl[j];c.done=!c.done;save();cl()};
 window.cce=j=>{const c=P().tasks[tc].cl[j];editItem("Punkt bearbeiten",[{k:"t",label:"Text",req:1}],{t:c.t},v=>{c.t=v.t;save();cl()})};
@@ -52,9 +52,9 @@ window.ccx=j=>{P().tasks[tc].cl.splice(j,1);save();cl()};
 $("mca").onclick=()=>{const v=$("mci").value.trim();if(!v)return;P().tasks[tc].cl.push({t:v,done:false});$("mci").value="";save();cl()};
 $("mci").onkeydown=e=>{if(e.key==="Enter")$("mca").click()};
 [["mt","t"],["ms","st",1],["mp","pr",1],["md","d"],["ml","l"],["mn","n"]].forEach(([id,k,num])=>$(id).addEventListener("input",()=>{if(tc<0)return;P().tasks[tc][k]=num?+$(id).value:$(id).value;save()}));
-const closeT=()=>{$("tm").style.display="none";tc=-1;detail()};
+const closeT=()=>{$("tm").style.display="none";tc=-1;Files.release();detail()};
 $("mok").onclick=closeT;
 $("tm").onclick=e=>{if(e.target===$("tm"))closeT()};
-$("mdel").onclick=()=>{P().tasks.splice(tc,1);save();closeT()};
+$("mdel").onclick=()=>{Files.purge(P().tasks[tc]);P().tasks.splice(tc,1);save();closeT()};
 try{const o=sessionStorage.getItem("openProj");if(o!==null){sessionStorage.removeItem("openProj");cur=+o}}catch(e){}
 onRender(projects);

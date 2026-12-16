@@ -22,13 +22,14 @@ progress();setInterval(progress,60000);
 
 function tasks(){
  const PRC=["#9ca3af","#facc15","#f87171"],t0=ymd(new Date());
- $("tl").innerHTML=S.tasks.map((t,i)=>({...t,i})).sort((a,b)=>(a.done-b.done)||((b.pr??1)-(a.pr??1))||((a.d||"9").localeCompare(b.d||"9"))).map(t=>`<li class="row ${t.done?"done":""}"><input type="checkbox" ${t.done?"checked":""} onchange="tg(${t.i})"><span>${esc(t.t)}</span><span style="flex:none;color:${PRC[t.pr??1]}" title="Priorität">●</span>${t.d?`<small class="muted" style="${t.d<t0&&!t.done?"color:#f87171":""}">${dl(daysTo(t.d))}</small>`:""}${t.rep?'<small title="wiederkehrend">🔁</small>':""}<button class="x e" onclick="te(${t.i})" title="Bearbeiten">✎</button><button class="x" onclick="td(${t.i})">×</button></li>`).join("")||'<p class="muted">Keine Aufgaben – genieß den Tag.</p>';
+ $("tl").innerHTML=S.tasks.map((t,i)=>({...t,i})).sort((a,b)=>(a.done-b.done)||((b.pr??1)-(a.pr??1))||((a.d||"9").localeCompare(b.d||"9"))).map(t=>`<li class="row ${t.done?"done":""}"><input type="checkbox" ${t.done?"checked":""} onchange="tg(${t.i})"><span>${esc(t.t)}</span><span style="flex:none;color:${PRC[t.pr??1]}" title="Priorität">●</span>${t.d?`<small class="muted" style="${t.d<t0&&!t.done?"color:#f87171":""}">${dl(daysTo(t.d))}</small>`:""}${t.rep?'<small title="wiederkehrend">🔁</small>':""}<button class="x" onclick="tfi(${t.i})" title="Anhänge (Screenshots, Dateien)">📎${t.files&&t.files.length?t.files.length:""}</button><button class="x e" onclick="te(${t.i})" title="Bearbeiten">✎</button><button class="x" onclick="td(${t.i})">×</button></li>`).join("")||'<p class="muted">Keine Aufgaben – genieß den Tag.</p>';
  const d=S.tasks.filter(t=>t.done).length,n=S.tasks.length;
  $("s1").textContent=d+"/"+n;$("b1").style.width=(n?d/n*100:0)+"%";$("s2").textContent=n-d;
  $("s3").textContent=S.projects.length;$("s3s").textContent=S.projects.filter(p=>{const t=p.tasks||[];return !t.length||t.some(x=>x.st!==2)}).length+" aktiv";ptasks()}
 window.tg=i=>{const t=S.tasks[i];if(!t.done){logDone(t.t);if(t.rep)t.d=nextDue(t);else t.done=true}else{t.done=false;unlog(t.t)}save();tasks()};
 window.te=i=>{const t=S.tasks[i];editItem("Aufgabe bearbeiten",[{k:"t",label:"Titel",req:1},{k:"pr",label:"Priorität",type:"select",opts:[[0,"Niedrig"],[1,"Mittel"],[2,"Hoch"]]},{k:"d",label:"Fällig am",type:"date"},{k:"rep",label:"Wiederholung",type:"select",opts:[["","einmalig"],["d","täglich"],["w","wöchentlich"],["m","monatlich"]]}],{t:t.t,pr:t.pr??1,d:t.d||"",rep:t.rep||""},v=>{Object.assign(t,{t:v.t,pr:+v.pr,d:v.d,rep:v.rep});save();tasks()})};
-window.td=i=>{S.tasks.splice(i,1);save();tasks()};
+window.td=i=>{Files.purge(S.tasks[i]);S.tasks.splice(i,1);save();tasks()};
+window.tfi=i=>{const t=S.tasks[i];if(t)Files.open(t,"Anhänge · "+t.t,tasks)};
 $("tadd").onclick=()=>{const v=$("tin").value.trim();if(!v)return;S.tasks.push({t:v,done:false,pr:+$("tpr").value,d:$("tdd").value,rep:$("trp").value});$("tin").value=$("tdd").value="";$("trp").value="";save();tasks()};
 $("tin").onkeydown=e=>{if(e.key==="Enter")$("tadd").click()};
 
