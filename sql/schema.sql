@@ -5,7 +5,10 @@ create table public.user_data (
   updated_at timestamptz not null default now()
 );
 alter table public.user_data enable row level security;
+-- Rechte auf das Nötige beschränken (Supabase vergibt sonst standardmäßig viel mehr, auch an "anon")
+revoke all on public.user_data from anon;
+revoke all on public.user_data from authenticated;
 grant select, insert, update on public.user_data to authenticated;
 create policy "eigene daten" on public.user_data
   for all to authenticated
-  using (auth.uid() = user_id) with check (auth.uid() = user_id);
+  using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);

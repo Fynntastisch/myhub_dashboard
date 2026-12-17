@@ -1,12 +1,14 @@
 /* files.js – Anhänge (Screenshots, Dateien) für Aufgaben. Gespeichert im privaten Supabase-Bucket "attachments" (sql/storage.sql),
    in der Aufgabe steht nur die Liste task.files = [{id, n: Name, s: Größe, t: Typ, p: Pfad}]. */
 const Files=(()=>{
-const B="attachments",MAX=10*1024*1024,cache={};
+const B="attachments",MAX=10*1024*1024,cache=Object.create(null);
 let active=null;
 const can=()=>!!(typeof cloudOn!=="undefined"&&cloudOn&&typeof sb!=="undefined"&&sb&&typeof uid!=="undefined"&&uid);
+/* nur Pfade im eigenen Ordner zulassen (Schutz vor manipulierten Backups) */
+const okp=f=>f&&typeof f.p==="string"&&!f.p.includes("..")&&(!uid||f.p.startsWith(uid+"/"));
 const icon=t=>/^image\//.test(t)?"🖼":/pdf/.test(t)?"📕":/zip|rar|7z|tar/.test(t)?"🗜":/word|document/.test(t)?"📝":/sheet|excel|csv/.test(t)?"📊":/video\//.test(t)?"🎞":/audio\//.test(t)?"🎵":"📄";
 const fsz=n=>n<1024?n+" B":n<1048576?Math.round(n/1024)+" KB":(n/1048576).toFixed(1).replace(".",",")+" MB";
-const errT=e=>/bucket not found/i.test(e.message||"")?"Der Datei-Speicher ist noch nicht eingerichtet: sql/storage.sql im Supabase SQL-Editor ausführen.":(e.message||String(e));
+const errT=e=>/mime|not supported|not allowed/i.test(e.message||"")?"Dieser Dateityp ist nicht erlaubt (erlaubt: Bilder, PDF, Office-Dateien, Text, CSV, ZIP).":/bucket not found/i.test(e.message||"")?"Der Datei-Speicher ist noch nicht eingerichtet: sql/storage.sql im Supabase SQL-Editor ausführen.":(e.message||String(e));
 
 async function urls(list){
  const now=Date.now(),need=list.filter(f=>!cache[f.p]||cache[f.p].e<now);
@@ -15,11 +17,11 @@ async function urls(list){
   (data||[]).forEach(d=>{if(d&&d.signedUrl&&d.path)cache[d.path]={u:d.signedUrl,e:now+3300e3}})}catch(e){}}
 
 async function draw(st){
- const{owner,el}=st,L=owner.files||[];
+ const{owner,el}=st,L=(owner.files||[]).filter(okp);
  await urls(L);if(!el.isConnected)return;
  const ok=can();
  el.innerHTML=`<div class="fl">${L.map(f=>{const u=cache[f.p]&&cache[f.p].u,img=/^image\//.test(f.t)&&u;
-  return `<div class="fi">${img?`<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt=""></a>`:`<a class="fc" ${u?`href="${esc(u)}" target="_blank" rel="noopener"`:""}>${icon(f.t)}</a>`}<div class="fn"><span title="${esc(f.n)}">${esc(f.n)}</span><small class="muted">${fsz(f.s)}</small></div><button class="x" data-rm="${esc(f.id)}" title="Entfernen">×</button></div>`}).join("")}</div>`+
+  return `<div class="fi">${img?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer"><img src="${esc(u)}" alt=""></a>`:`<a class="fc" ${u?`href="${esc(u)}" target="_blank" rel="noopener noreferrer"`:""}>${icon(f.t)}</a>`}<div class="fn"><span title="${esc(f.n)}">${esc(f.n)}</span><small class="muted">${fsz(f.s)}</small></div><button class="x" data-rm="${esc(f.id)}" title="Entfernen">×</button></div>`}).join("")}</div>`+
  `<div class="fa">${ok?`<button class="btn" data-pick>＋ Datei / Screenshot</button><input type="file" multiple hidden><small class="muted">Datei hierher ziehen oder Screenshot mit Strg+V einfügen (max. 10 MB)</small>`:'<small class="muted">Zum Hochladen von Dateien bitte anmelden – Anhänge werden in der Cloud gespeichert.</small>'}</div><div class="fm"></div>`}
 
 const msg=(st,t,ok)=>{const m=st.el.querySelector(".fm");if(m){m.textContent=t;m.className="fm"+(ok?" ok":"")}};

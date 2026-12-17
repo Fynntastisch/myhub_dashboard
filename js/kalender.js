@@ -6,5 +6,5 @@ window.ee_=i=>{const e=S.events[i];editItem("Termin bearbeiten",[{k:"d",label:"D
 window.ed_=i=>{S.events.splice(i,1);save();events()};
 $("eadd").onclick=()=>{if(!$("ed").value||!$("etit").value)return;S.events.push({d:$("ed").value,t:$("et").value,title:$("etit").value});$("etit").value="";save();events()};
 function calFrame(){
- $("calbox").innerHTML=S.cal?`<iframe src="https://calendar.google.com/calendar/embed?src=${encodeURIComponent(S.cal)}&ctz=Europe%2FBerlin&mode=WEEK&showTitle=0&showPrint=0&hl=de&bgcolor=%23ffffff"></iframe>`:'<p class="muted">Trag unter „Einstellungen" deine Google Kalender-ID ein, dann erscheint er hier.</p>'}
+ $("calbox").innerHTML=S.cal?`<iframe referrerpolicy="no-referrer" src="https://calendar.google.com/calendar/embed?src=${encodeURIComponent(S.cal)}&ctz=Europe%2FBerlin&mode=WEEK&showTitle=0&showPrint=0&hl=de&bgcolor=%23ffffff"></iframe>`:'<p class="muted">Trag unter „Einstellungen" deine Google Kalender-ID ein, dann erscheint er hier.</p>'}
 onRender(()=>{events();calFrame()});

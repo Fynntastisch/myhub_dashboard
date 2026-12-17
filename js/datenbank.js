@@ -22,7 +22,7 @@ async function load(){
  draw()}
 
 function draw(){
- const L=JSON.parse(JSON.stringify(S)),total=bytes(L),keys=Object.keys(L);
+ const L=JSON.parse(JSON.stringify(cloudData())),total=bytes(L),keys=Object.keys(L);
  /* Verbindung */
  let st;
  if(cloud.mode!=="cloud")st=dot("#fbbf24")+"Nur lokal (nicht angemeldet)";
@@ -54,7 +54,7 @@ function draw(){
  /* Rohdaten */
  const so=$("dbsel");so.innerHTML=keys.sort().map(k=>`<option value="${esc(k)}" ${k===sel?"selected":""}>${esc(k)}</option>`).join("");
  raw(L)}
-function raw(L){L=L||JSON.parse(JSON.stringify(S));if(!(sel in L))sel=Object.keys(L)[0];
+function raw(L){L=L||JSON.parse(JSON.stringify(cloudData()));if(!(sel in L))sel=Object.keys(L)[0];
  let v=L[sel];if(sel==="key"&&v)v="••••••••";
  const t=JSON.stringify(v,null,2)||"";
  $("dbrm").textContent=`${sel} · ${Array.isArray(L[sel])?"Liste":typeof L[sel]==="object"&&L[sel]?"Objekt":typeof L[sel]} · ${cnt(L[sel])} ${cnt(L[sel])===1?"Eintrag":"Einträge"} · ${fmtB(bytes(L[sel]))}`;
@@ -67,11 +67,11 @@ $("dbtb").onclick=e=>{const r=e.target.closest("tr[data-k]");if(r){sel=r.dataset
 document.addEventListener("click",async e=>{
  const msg=t=>{const m=$("dbmsg");if(m)m.textContent=t};
  if(e.target.closest("#dbup")){msg("Speichere …");
-  const{error}=await sb.from("user_data").upsert({user_id:uid,data:S,updated_at:new Date().toISOString()});
-  if(error)return msg("Fehler: "+error.message);await load();msg("Gespeichert ✓")}
+  const r=await sb.from("user_data").upsert({user_id:uid,data:cloudData(),updated_at:new Date().toISOString()}).select("updated_at");
+  if(r.error)return msg("Fehler: "+r.error.message);if(r.data&&r.data[0])cloudTs=r.data[0].updated_at;await load();msg("Gespeichert ✓")}
  if(e.target.closest("#dbdn")){if(!cloud.row||!cloud.row.data)return;
   if(!confirm("Den lokalen Stand mit dem Cloud-Stand überschreiben? Lokale Änderungen, die nicht in der Cloud sind, gehen verloren."))return;
-  S={...S,...cloud.row.data};try{localStorage.setItem("hub",JSON.stringify(S))}catch(x){}renderAll();msg("Aus der Cloud geladen ✓")}});
+  S={...S,...cloud.row.data};cloudTs=cloud.row.updated_at||cloudTs;try{localStorage.setItem("hub",JSON.stringify(S))}catch(x){}renderAll();msg("Aus der Cloud geladen ✓")}});
 onRender(load);
 /* Die Cloud-Verbindung steht erst kurz nach dem ersten Rendern: einmal nachladen */
 {let n=0;const iv=setInterval(()=>{if(cloudOn){clearInterval(iv);load()}else if(++n>40)clearInterval(iv)},250)}

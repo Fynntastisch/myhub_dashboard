@@ -42,7 +42,7 @@ function events(){
 function renderEv(){$("evl").innerHTML=(window._g||"")+(window._loc||"")||'<p class="muted">Keine anstehenden Termine.</p>'}
 async function gcal(){
  if(!S.cal||!S.key)return;
- try{const r=await fetch(`https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(S.cal)}/events?key=${S.key}&timeMin=${new Date().toISOString()}&singleEvents=true&orderBy=startTime&maxResults=5`);
+ try{const r=await fetch(`https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(S.cal)}/events?key=${encodeURIComponent(S.key||"")}&timeMin=${new Date().toISOString()}&singleEvents=true&orderBy=startTime&maxResults=5`);
   const j=await r.json();window._g=(j.items||[]).map(e=>{const s=e.start.dateTime||e.start.date;const d=new Date(s);
    return `<div class="ev"><b>${d.toLocaleDateString("de-DE",{day:"2-digit",month:"short"})} ${e.start.dateTime?d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}):""}</b><span>${esc(e.summary||"")}</span></div>`}).join("");renderEv()}catch(e){}}
 
@@ -57,7 +57,7 @@ async function news(){ntabs();const box=$("news");
  try{if(!ncache[ntab]){box.textContent="Lade …";const r=await fetch("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(FEEDS[ntab]));const j=await r.json();if(!j.items)throw 0;ncache[ntab]=j.items.slice(0,8)}
   box.innerHTML=ncache[ntab].map(i=>{let t=i.title,src=(i.author||"").trim();const k=t.lastIndexOf(" - ");if(k>0&&!src){src=t.slice(k+3);t=t.slice(0,k)}
    const img=i.thumbnail||(i.enclosure&&i.enclosure.link&&/\.(jpe?g|png|webp)/i.test(i.enclosure.link)?i.enclosure.link:"");
-   return `<a class="nt" href="${esc(i.link)}" target="_blank" rel="noopener"><div class="im" ${img?`style="background-image:url('${esc(img)}')"`:""}></div><div class="tx"><b>${esc(t)}</b><small>${esc(src||ntab)} · ${ago(i.pubDate)}</small></div></a>`}).join("")}
+   return `<a class="nt" href="${esc(safeUrl(i.link))}" target="_blank" rel="noopener noreferrer"><div class="im" ${img?`style="background-image:url('${esc(cssUrl(img))}')"`:""}></div><div class="tx"><b>${esc(t)}</b><small>${esc(src||ntab)} · ${ago(i.pubDate)}</small></div></a>`}).join("")}
  catch(e){box.textContent="Nachrichten konnten nicht geladen werden."}}
 
 /* Layout (Verschieben, Größe, Ausblenden): siehe js/layout.js */

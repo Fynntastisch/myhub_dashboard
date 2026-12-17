@@ -1,11 +1,18 @@
 /* core.js – gemeinsame Grundfunktionen: Daten, Speichern, Sidebar, Login, Cloud-Sync */
 /* Diagnose: zeigt JavaScript-Fehler als rote Leiste am unteren Rand an */
 window.addEventListener("error",e=>{const b=document.createElement("div");b.style.cssText="position:fixed;bottom:0;left:0;right:0;z-index:999;background:#7f1d1d;color:#fff;padding:8px 14px;font:12px monospace";b.textContent="Fehler: "+e.message+" ("+String(e.filename).split("/").pop()+":"+e.lineno+")";(document.body||document.documentElement).appendChild(b)});
+/* Schutz gegen Einbetten in fremde Seiten (Clickjacking) */
+try{if(window.top!==window.self)window.top.location=window.self.location}catch(e){document.documentElement.style.display="none"}
 const $=id=>document.getElementById(id);
 let S={name:"",cal:"",key:"",tasks:[],projects:[],events:[],notes:"",tt:{},layout:[],habits:[],focus:{d:"",n:0},hw:[],exams:[],grades:[],cards:[],ttTimes:[],blocks:[],reviews:{},marks:[],watch:[],log:[]};
 try{S={...S,...JSON.parse(localStorage.getItem("hub")||"{}")}}catch(e){}
-let sb=null,uid=null,cloudOn=false,pt;
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let sb=null,uid=null,cloudOn=false,pt,cloudTs=null;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+/* Links: nur http(s) erlauben (kein javascript: o. Ä.); für CSS url('…') zusätzlich Sonderzeichen kodieren */
+const safeUrl=u=>{u=String(u||"").trim();return /^https?:\/\//i.test(u)?u:"#"};
+const cssUrl=u=>{u=String(u||"").trim();return /^https:\/\//i.test(u)?u.replace(/['"()\\\s<>]/g,c=>"%"+c.charCodeAt(0).toString(16).padStart(2,"0")):""};
+/* Was in die Cloud und ins Backup geht: ohne den Google-API-Key (der bleibt nur auf diesem Gerät) */
+const cloudData=()=>{const d={...S};delete d.key;return d};
 /* Wasser: gespeichert in ml (h.wml); alte Werte in Gläsern (h.water) werden umgerechnet */
 const WGL=()=>S.glassMl>0?S.glassMl:250,WGOAL=()=>S.waterGoal>0?S.waterGoal:2000,wml=h=>h.wml!=null?h.wml:(h.water||0)*WGL();
 const fmtW=ml=>ml>=1000?(Math.round(ml/10)/100).toString().replace(".",",")+" l":Math.round(ml)+" ml";
@@ -29,9 +36,23 @@ function renderAll(){renderers.forEach(f=>{try{f()}catch(e){console.error(e)}})}
 /* Speichern: lokal sofort, Cloud nach kurzer Pause */
 const setSync=t=>{const e=$("sync");if(e)e.textContent=t};
 const save=()=>{try{localStorage.setItem("hub",JSON.stringify(S))}catch(e){}push()};
-function push(){if(!cloudOn)return;clearTimeout(pt);pt=setTimeout(async()=>{setSync("Speichere …");
- const{error}=await sb.from("user_data").upsert({user_id:uid,data:S,updated_at:new Date().toISOString()});
- setSync(error?"⚠ Synchronisierung fehlgeschlagen":"☁ Synchronisiert")},1200)}
+function push(){if(!cloudOn)return;clearTimeout(pt);pt=setTimeout(()=>doPush(),1200)}
+/* Vor dem Speichern prüfen, ob ein anderes Gerät inzwischen neuere Daten gespeichert hat (sonst würden sie überschrieben) */
+async function doPush(force){setSync("Speichere …");
+ try{
+  if(!force&&cloudTs){const c=await sb.from("user_data").select("updated_at").eq("user_id",uid).maybeSingle();
+   if(c.error)throw c.error;
+   if(c.data&&c.data.updated_at&&new Date(c.data.updated_at).getTime()>new Date(cloudTs).getTime())return conflict()}
+  const r=await sb.from("user_data").upsert({user_id:uid,data:cloudData(),updated_at:new Date().toISOString()}).select("updated_at");
+  if(r.error)throw r.error;if(r.data&&r.data[0])cloudTs=r.data[0].updated_at;setSync("☁ Synchronisiert")}
+ catch(e){setSync("⚠ Synchronisierung fehlgeschlagen")}}
+async function conflict(){
+ setSync("⚠ Konflikt");
+ if(confirm("Auf einem anderen Gerät wurden neuere Daten gespeichert.\n\nOK = den neueren Cloud-Stand laden (deine letzten Änderungen hier gehen verloren)\nAbbrechen = deinen Stand hier trotzdem speichern (überschreibt die Cloud)")){
+  const{data,error}=await sb.from("user_data").select("data,updated_at").eq("user_id",uid).maybeSingle();
+  if(!error&&data&&data.data){S={...S,...data.data};cloudTs=data.updated_at;try{localStorage.setItem("hub",JSON.stringify(S))}catch(e){}renderAll();setSync("☁ Cloud-Stand geladen")}
+  else setSync("⚠ Konflikt nicht gelöst")}
+ else doPush(true)}
 
 /* Sidebar */
 function prof(){$("pname").textContent=S.name||"Dein Name";$("av").textContent=(S.name||"?").charAt(0).toUpperCase()}
@@ -44,9 +65,9 @@ $("scrim").onclick=()=>document.body.classList.remove("open");
 
 /* Login & Cloud (Supabase) */
 async function startCloud(ses){uid=ses.user.id;
- const{data,error}=await sb.from("user_data").select("data").eq("user_id",uid).maybeSingle();
+ const{data,error}=await sb.from("user_data").select("data,updated_at").eq("user_id",uid).maybeSingle();
  if(error){$("login").style.display="grid";$("lerr").textContent="Daten konnten nicht geladen werden: "+error.message;return false}
- const has=data&&data.data&&Object.keys(data.data).length;
+ const has=data&&data.data&&Object.keys(data.data).length;if(data&&data.updated_at)cloudTs=data.updated_at;
  if(has){S={...S,...data.data};try{localStorage.setItem("hub",JSON.stringify(S))}catch(e){}renderAll()}
  cloudOn=true;if(!has)push();
  $("login").style.display="none";const a=$("acc");if(a)a.style.display="block";setSync("☁ Synchronisiert");return true}

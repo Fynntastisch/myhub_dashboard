@@ -18,7 +18,7 @@ const defC=e=>{if(e.dataset.c)return +e.dataset.c;const m=/\bs(\d+)\b/.exec(e.cl
 
 /* Eintragsliste mit dem tatsächlichen Inhalt abgleichen: fehlende Kacheln ergänzen, unbekannte entfernen */
 function norm(gr){
- const els=tiles(gr),ids=els.map(e=>e.dataset.w),seen={};
+ const els=tiles(gr),ids=els.map(e=>e.dataset.w),seen=Object.create(null);
  /* bei dynamischen Rastern (data-dyn, z. B. Projektliste) bleiben Einträge noch nicht vorhandener Kacheln erhalten */
  const L=store(gr.key).filter(l=>l&&typeof l.id==="string"&&!seen[l.id]&&(seen[l.id]=1)&&(gr.dyn||ids.includes(l.id)));
  els.forEach(e=>{if(!seen[e.dataset.w]){seen[e.dataset.w]=1;L.push({id:e.dataset.w,c:defC(e),h:0,on:1})}});

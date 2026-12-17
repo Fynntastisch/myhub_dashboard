@@ -8,7 +8,7 @@ const PAGES=[
  {id:"schule",f:"schule.html",i:"❖",t:"Schule"},{id:"planer",f:"planer.html",i:"◷",t:"Planer"},
  {id:"sammlung",f:"sammlung.html",i:"★",t:"Sammlung"},{id:"gesundheit",f:"gesundheit.html",i:"♥",t:"Gesundheit"},
  {id:"finanzen",f:"finanzen.html",i:"€",t:"Finanzen"},{id:"datenbank",f:"datenbank.html",i:"⛁",t:"Datenbank"},{id:"einstellungen",f:"einstellungen.html",i:"⚙",t:"Einstellungen"}];
-const PG={};PAGES.forEach(p=>PG[p.id]=p);
+const PG=Object.create(null);PAGES.forEach(p=>PG[p.id]=p);
 const CUR=(location.pathname.split("/").pop()||"index.html");
 
 /* Daten abgleichen: jede Seite steht genau einmal (in einer Kategorie oder bei „Nicht angezeigt“) */
@@ -16,7 +16,7 @@ function norm(){
  let N=S.nav;
  if(!N||typeof N!=="object"||!Array.isArray(N.cats))N=S.nav={cats:[{id:"main",n:"Hauptmenü",items:PAGES.filter(p=>p.id!=="einstellungen").map(p=>p.id)},{id:"more",n:"Weiteres",items:["einstellungen"]}],off:[]};
  if(!Array.isArray(N.off))N.off=[];
- const seen={};
+ const seen=Object.create(null);
  N.cats=N.cats.filter(c=>c&&typeof c.id==="string"&&c.id!=="pool");
  N.cats.forEach(c=>{c.n=String(c.n||"");c.items=(Array.isArray(c.items)?c.items:[]).filter(id=>PG[id]&&!seen[id]&&(seen[id]=1))});
  N.off=N.off.filter(id=>PG[id]&&id!=="einstellungen"&&!seen[id]&&(seen[id]=1));

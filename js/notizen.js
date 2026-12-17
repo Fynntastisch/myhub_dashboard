@@ -6,7 +6,7 @@ const pg=()=>S.pages.find(p=>p.id===sel);
 
 /* kleiner Markdown-Umwandler */
 function md(s){let o="",ul=false;
- const inl=t=>t.replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/\*([^*]+)\*/g,"<i>$1</i>").replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+ const inl=t=>t.replace(/`([^`]+)`/g,"<code>$1</code>").replace(/\*\*([^*]+)\*\*/g,"<b>$1</b>").replace(/\*([^*]+)\*/g,"<i>$1</i>").replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
  for(const l of esc(s).split("\n")){
   const ck=l.match(/^- \[( |x)\] (.*)/i),li=l.match(/^[-*] (.*)/);
   if(ck||li){if(!ul){o+="<ul>";ul=true}o+=ck?`<li class="ck">${ck[1]===" "?"☐":"☑"} ${inl(ck[2])}</li>`:`<li>${inl(li[1])}</li>`;continue}
