@@ -11,20 +11,20 @@ const all=()=>{const a=[],A=(i,t,x,h,s,ext)=>a.push({i,t:String(t||""),x,h,s,ext
  (S.inbox||[]).forEach(x=>A("💡",x.t,"Idee","notizen.html"));
  (S.tasks||[]).forEach(t=>A("✅",t.t,"Aufgabe","index.html"));
  (S.projects||[]).forEach((p,i)=>{A("▣",p.n,"Projekt","projekte.html",["openProj",i]);(p.tasks||[]).forEach(t=>A("🔹",p.n+" › "+t.t,"Projektaufgabe","projekte.html",["openProj",i]))});
- (S.marks||[]).forEach(m=>A("🔗",m.t+" "+(m.g||""),"Lesezeichen",m.u,null,true));
+ (S.marks||[]).forEach(m=>A("🔗",m.t+" "+(m.g||""),"Lesezeichen",safeUrl(m.u),null,true));
  (S.watch||[]).forEach(w=>A("🎬",w.t,w.k,"sammlung.html"));
  (S.hw||[]).forEach(h=>A("📚",(h.s?h.s+": ":"")+h.t,"Hausaufgabe","schule.html"));
  (S.exams||[]).forEach(e=>A("📝",e.s+" "+(e.t||""),"Klausur","schule.html"));
  (S.cards||[]).forEach(c=>A("🃏",c.q,"Karteikarte","schule.html"));
  (S.events||[]).forEach(e=>A("📅",e.title,"Termin","kalender.html"));
  return a};
-const esc2=s=>s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const esc2=s=>esc(s);
 function draw(){const q=q$.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
  list=all().filter(x=>q.every(w=>x.t.toLowerCase().includes(w)||x.x.toLowerCase().includes(w))).slice(0,q.length?12:10);if(hi>=list.length)hi=0;
  res.innerHTML=list.map((x,i)=>`<div class="sr ${i===hi?"on":""}" data-i="${i}"><span>${x.i}</span><span>${esc2(x.t)}</span><small>${esc2(x.x)}</small></div>`).join("")||'<p class="muted" style="padding:8px">Nichts gefunden.</p>';
  res.querySelectorAll(".sr").forEach(el=>el.onclick=()=>pick(+el.dataset.i))}
 function pick(i){const x=list[i];if(!x)return;if(x.s)try{sessionStorage.setItem(x.s[0],x.s[1])}catch(e){}
- if(x.ext)window.open(x.h,"_blank","noopener");else location.href=x.h;close()}
+ if(x.ext){if(x.h!=="#")window.open(x.h,"_blank","noopener,noreferrer")}else location.href=x.h;close()}
 const open=()=>{box.style.display="flex";q$.value="";hi=0;draw();q$.focus()},close=()=>{box.style.display="none"};
 q$.oninput=()=>{hi=0;draw()};
 q$.onkeydown=e=>{if(e.key==="ArrowDown"){hi=Math.min(list.length-1,hi+1);draw();e.preventDefault()}else if(e.key==="ArrowUp"){hi=Math.max(0,hi-1);draw();e.preventDefault()}else if(e.key==="Enter")pick(hi)};

@@ -9,8 +9,8 @@ window.hs=(k,v)=>{hset(k,hv(day)[k]===v?undefined:v);render()};
 
 function render(){const h=hv(day),t=ymd(new Date());
  $("hdt").textContent=day===t?"Heute":new Date(day+"T00:00:00").toLocaleDateString("de-DE",{weekday:"long",day:"numeric",month:"long"});
- $("hmo").innerHTML=MO.map((e,i)=>`<button class="${h.mood===i+1?"on":""}" onclick="hs('mood',${i+1})">${e}</button>`).join("");
- $("hen").innerHTML=[1,2,3,4,5].map(n=>`<button class="${h.energy===n?"on":""}" onclick="hs('energy',${n})">⚡${n}</button>`).join("");
+ $("hmo").innerHTML=MO.map((e,i)=>`<button class="${h.mood===i+1?"on":""}" data-click="hs('mood',${i+1})">${e}</button>`).join("");
+ $("hen").innerHTML=[1,2,3,4,5].map(n=>`<button class="${h.energy===n?"on":""}" data-click="hs('energy',${n})">⚡${n}</button>`).join("");
  const sl=h.sleep!=null?Math.round(h.sleep*60):null;$("hsh").value=sl==null?"":Math.floor(sl/60);$("hsm").value=sl==null?"":sl%60;$("hsp").value=h.sport??"";
  const ml=wml(h),goal=WGOAL();$("hwb").style.width=Math.min(100,ml/goal*100)+"%";$("hwa").textContent=fmtW(ml);
  $("hwi2").textContent=`${fmtG(ml)} · Ziel ${fmtW(goal)} (${Math.round(ml/goal*100)} %)`;
@@ -35,8 +35,8 @@ function bars(days,k,title,unit,color,goal,get){const v=days.map(d=>get?get(hv(d
  const svg=`<svg viewBox="0 0 320 138" style="width:100%"><line x1="14" x2="306" y1="116" y2="116" stroke="rgba(255,255,255,.12)"/>${goal?`<line x1="14" x2="306" y1="${y(goal).toFixed(1)}" y2="${y(goal).toFixed(1)}" stroke="rgba(255,255,255,.35)" stroke-dasharray="4 4"/><text x="306" y="${(y(goal)-3).toFixed(1)}" text-anchor="end" font-size="8" fill="#8f86a6">Ziel ${String(goal).replace(".",",")}</text>`:""}${v.map((x,i)=>x?`<rect x="${(14+i*w+(w-bw)/2).toFixed(1)}" y="${y(x).toFixed(1)}" width="${bw.toFixed(1)}" height="${(116-y(x)).toFixed(1)}" rx="2" style="fill:${color}"/>`:"").join("")}${ticks(days)}</svg>`;
  return blk(title,svg,(k==="sleep"?`Ø ${hm(vals)}`:`Ø ${avg(vals)} ${unit}`)+(k==="sport"?` · gesamt ${vals.reduce((s,x)=>s+x,0)} Min.`:""))}
 function chart(){const sel=S.hsel||Object.keys(CH),rg=S.hrg||14;
- $("hrg").innerHTML=[7,14,30].map(n=>`<button class="${rg===n?"on":""}" onclick="hrg(${n})">${n} Tage</button>`).join("");
- $("hsel").innerHTML=Object.keys(CH).map(k=>`<button class="${sel.includes(k)?"on":""}" onclick="hsl('${k}')">${CH[k]}</button>`).join("");
+ $("hrg").innerHTML=[7,14,30].map(n=>`<button class="${rg===n?"on":""}" data-click="hrg(${n})">${n} Tage</button>`).join("");
+ $("hsel").innerHTML=Object.keys(CH).map(k=>`<button class="${sel.includes(k)?"on":""}" data-click="hsl('${k}')">${CH[k]}</button>`).join("");
  const days=[...Array(rg)].map((_,i)=>addD(day,i-rg+1)),out=[];
  if(sel.includes("mood"))out.push(lineChart(days));
  if(sel.includes("sleep"))out.push(bars(days,"sleep","Schlaf","Std.","var(--p)",8));

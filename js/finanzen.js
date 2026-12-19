@@ -43,7 +43,7 @@ function acc(){const w=tab,arr=ent(w),i=sumM(arr,mo,"in"),o=sumM(arr,mo,"out"),t
  const A=anc(w);$("fas").textContent=A?`Letzter Abgleich: ${new Date(A.d+"T00:00:00").toLocaleDateString("de-DE")} – ${eur(A.v)}`:"Noch kein Abgleich: Der Bestand wird aus allen Buchungen berechnet."+(S.finStart[w]?` (Startbestand ${eur(S.finStart[w])})`:"");
  if(!$("fad").value)$("fad").value=ymd(new Date());
  const L=S.fin.map((x,n)=>({...x,n})).filter(x=>wl(x)===w&&x.d.startsWith(mo)).sort((a,b)=>b.d.localeCompare(a.d));
- $("fl").innerHTML=L.map(x=>`<div class="ev"><b style="min-width:55px">${new Date(x.d+"T00:00:00").toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"})}</b><span style="flex:1">${x.u?"↔ ":""}${esc(x.c)}${x.t?" – "+esc(x.t):""}</span><span class="${x.k==="in"?"pos":"neg"}">${x.k==="in"?"+":"−"}${eur(x.a)}</span><button class="x e" onclick="fe(${x.n})" title="Bearbeiten">✎</button><button class="x" onclick="fx(${x.n})">×</button></div>`).join("")||'<p class="muted">Keine Buchungen in diesem Monat.</p>';
+ $("fl").innerHTML=L.map(x=>`<div class="ev"><b style="min-width:55px">${new Date(x.d+"T00:00:00").toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"})}</b><span style="flex:1">${x.u?"↔ ":""}${esc(x.c)}${x.t?" – "+esc(x.t):""}</span><span class="${x.k==="in"?"pos":"neg"}">${x.k==="in"?"+":"−"}${eur(x.a)}</span><button class="x e" data-click="fe(${x.n})" title="Bearbeiten">✎</button><button class="x" data-click="fx(${x.n})">×</button></div>`).join("")||'<p class="muted">Keine Buchungen in diesem Monat.</p>';
  catBars(arr,$("fcat"));sixChart(arr,$("fch"));goals();subs()}
 window.fe=n=>{const x=S.fin[n];if(!x)return;
  if(x.u){editItem("Umbuchung bearbeiten",[{k:"a",label:"Betrag (€)",type:"number",req:1},{k:"d",label:"Datum",type:"date",req:1}],{a:x.a,d:x.d},v=>{if(!(v.a>0))return;S.fin.forEach(y=>{if(y.p===x.p){y.a=v.a;y.d=v.d}});save();render()});return}
@@ -57,13 +57,13 @@ $("fxb").onclick=()=>{const a=num($("fxa").value);if(!(a>0))return;const d=$("fx
 
 /* Sparziele und Abos (je Reiter getrennt) */
 function goals(){$("gl").innerHTML=S.goals.map((g,ix)=>({...g,ix})).filter(g=>(g.w||"card")===tab).map(g=>{const p=Math.min(100,g.s/g.t*100);
- return `<div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(g.n)}</b><span class="muted">${eur(g.s)} / ${eur(g.t)}</span></div><div class="bar"><i style="width:${p}%"></i></div><div style="display:flex;justify-content:space-between;align-items:center"><span class="muted">${Math.round(p)} %</span><span><button class="btn" style="padding:3px 10px;font-size:.75rem" onclick="gp(${g.ix})">+ einzahlen</button> <button class="x e" onclick="ge(${g.ix})" title="Bearbeiten">✎</button><button class="x" onclick="gx(${g.ix})">×</button></span></div></div>`}).join("")||'<p class="muted">Noch keine Sparziele.</p>'}
+ return `<div style="margin-bottom:14px"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(g.n)}</b><span class="muted">${eur(g.s)} / ${eur(g.t)}</span></div><div class="bar"><i style="width:${p}%"></i></div><div style="display:flex;justify-content:space-between;align-items:center"><span class="muted">${Math.round(p)} %</span><span><button class="btn" style="padding:3px 10px;font-size:.75rem" data-click="gp(${g.ix})">+ einzahlen</button> <button class="x e" data-click="ge(${g.ix})" title="Bearbeiten">✎</button><button class="x" data-click="gx(${g.ix})">×</button></span></div></div>`}).join("")||'<p class="muted">Noch keine Sparziele.</p>'}
 window.gp=i=>{const v=num(prompt("Wie viel möchtest du einzahlen (€)?")||"");if(v>0){S.goals[i].s+=v;save();goals()}};
 window.ge=i=>{const g=S.goals[i];editItem("Sparziel bearbeiten",[{k:"n",label:"Name",req:1},{k:"t",label:"Zielbetrag (€)",type:"number",req:1},{k:"s",label:"Bisher gespart (€)",type:"number"}],{n:g.n,t:g.t,s:g.s},v=>{if(!(v.t>0))return;Object.assign(g,{n:v.n,t:v.t,s:isNaN(v.s)?0:v.s});save();goals()})};
 window.gx=i=>{S.goals.splice(i,1);save();goals()};
 $("ga").onclick=()=>{const t=num($("gt").value),n=$("gn").value.trim();if(!n||!(t>0))return;S.goals.push({n,t,s:0,w:tab});$("gn").value=$("gt").value="";save();goals()};
 function subs(){const L=S.subs.map((s,ix)=>({...s,ix})).filter(s=>(s.w||"card")===tab);
- $("sl").innerHTML=L.map(s=>`<div class="ev"><span style="flex:1">${esc(s.n)}</span><span class="muted">${eur(s.a)} ${s.i==="y"?"/ Jahr":"/ Monat"}</span><button class="x e" onclick="se(${s.ix})" title="Bearbeiten">✎</button><button class="x" onclick="sx(${s.ix})">×</button></div>`).join("")||'<p class="muted">Keine Abos eingetragen.</p>';
+ $("sl").innerHTML=L.map(s=>`<div class="ev"><span style="flex:1">${esc(s.n)}</span><span class="muted">${eur(s.a)} ${s.i==="y"?"/ Jahr":"/ Monat"}</span><button class="x e" data-click="se(${s.ix})" title="Bearbeiten">✎</button><button class="x" data-click="sx(${s.ix})">×</button></div>`).join("")||'<p class="muted">Keine Abos eingetragen.</p>';
  const m=L.reduce((s,x)=>s+(x.i==="y"?x.a/12:x.a),0);
  $("ssum").innerHTML=L.length?`Zusammen: <b>${eur(m)}</b> pro Monat · <b>${eur(m*12)}</b> pro Jahr`:""}
 window.se=i=>{const s=S.subs[i];editItem("Abo bearbeiten",[{k:"n",label:"Name",req:1},{k:"a",label:"Betrag (€)",type:"number",req:1},{k:"i",label:"Intervall",type:"select",opts:[["m","monatlich"],["y","jährlich"]]}],{n:s.n,a:s.a,i:s.i},v=>{if(!(v.a>0))return;Object.assign(s,{n:v.n,a:v.a,i:v.i});save();subs()})};
@@ -83,7 +83,7 @@ function tot(){const c=WS.reduce((s,w)=>s+carry(w,mo),0),i=sumM(S.fin,mo,"in"),o
 /* Kopf, Reiter, Anzeige */
 window.ftab=k=>{tab=k;if(k!=="tot")$("fxs").value=k==="cash"?"h2c":"c2h";render()};
 function render(){$("fmt").textContent="Finanzen – "+mlab(mo);
- $("ftabs").innerHTML=[["card",NAME.card],["cash",NAME.cash],["tot","Gesamt"]].map(([k,n])=>`<button class="${tab===k?"on":""}" onclick="ftab('${k}')">${n}</button>`).join("");
+ $("ftabs").innerHTML=[["card",NAME.card],["cash",NAME.cash],["tot","Gesamt"]].map(([k,n])=>`<button class="${tab===k?"on":""}" data-click="ftab('${k}')">${n}</button>`).join("");
  $("facc").style.display=tab==="tot"?"none":"";$("ftot").style.display=tab==="tot"?"":"none";
  tab==="tot"?tot():acc()}
 $("fprev").onclick=()=>{mo=addMo(mo,-1);render()};$("fnext").onclick=()=>{mo=addMo(mo,1);render()};

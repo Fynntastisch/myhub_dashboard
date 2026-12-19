@@ -5,7 +5,7 @@ box.innerHTML='<div class="card mc"><h3 id="edt"></h3><div id="edf"></div><div s
 document.body.appendChild(box);
 let fields=[],cb=null;const g=id=>document.getElementById(id);
 const close=()=>{box.style.display="none";cb=null};
-const e2=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const e2=s=>esc(s??"");
 function submit(){const v={};
  for(const f of fields){const el=g("ef_"+f.k);let x=f.type==="check"?el.checked:el.value;
   if(f.type==="number"){x=String(x).replace(",",".").trim();x=x===""?NaN:parseFloat(x)}
