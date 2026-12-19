@@ -16,14 +16,14 @@ add("rowdel",()=>{const r=S.ttTimes.length-1;if(r<1)return;
 
 /* Hausaufgaben */
 function hw(){const L=S.hw.map((h,i)=>({...h,i})).sort((a,b)=>(a.done-b.done)||(a.d||"9").localeCompare(b.d||"9"));
- $("hwl").innerHTML=L.map(h=>`<li class="row ${h.done?"done":""}"><input type="checkbox" ${h.done?"checked":""} onchange="hwt(${h.i})"><span><b>${esc(h.s)}</b> ${esc(h.t)}</span><small class="muted">${h.d?dl(daysTo(h.d)):""}</small><button class="x e" onclick="hwe(${h.i})" title="Bearbeiten">✎</button><button class="x" onclick="hwx(${h.i})">×</button></li>`).join("")||'<p class="muted">Keine Hausaufgaben 🎉</p>'}
+ $("hwl").innerHTML=L.map(h=>`<li class="row ${h.done?"done":""}"><input type="checkbox" ${h.done?"checked":""} data-change="hwt(${h.i})"><span><b>${esc(h.s)}</b> ${esc(h.t)}</span><small class="muted">${h.d?dl(daysTo(h.d)):""}</small><button class="x e" data-click="hwe(${h.i})" title="Bearbeiten">✎</button><button class="x" data-click="hwx(${h.i})">×</button></li>`).join("")||'<p class="muted">Keine Hausaufgaben 🎉</p>'}
 window.hwt=i=>{S.hw[i].done=!S.hw[i].done;save();hw()};window.hwx=i=>{S.hw.splice(i,1);save();hw()};
 window.hwe=i=>{const h=S.hw[i];editItem("Hausaufgabe bearbeiten",[{k:"s",label:"Fach"},{k:"t",label:"Aufgabe",req:1},{k:"d",label:"Fällig am",type:"date"}],{s:h.s||"",t:h.t,d:h.d||""},v=>{Object.assign(h,v);save();hw()})};
 add("hwa",()=>{const t=$("hwt").value.trim();if(!t)return;S.hw.push({s:$("hws").value.trim(),t,d:$("hwd").value,done:false});$("hwt").value="";save();hw()});
 
 /* Klausuren */
 function ex(){const L=S.exams.map((e,i)=>({...e,i})).sort((a,b)=>a.d.localeCompare(b.d));
- $("exl").innerHTML=L.map(e=>{const n=daysTo(e.d);return `<div class="ev" style="${n<0?"opacity:.45":""}"><b>${new Date(e.d).toLocaleDateString("de-DE",{day:"2-digit",month:"short"})}</b><span style="flex:1">${esc(e.s)}${e.t?" – "+esc(e.t):""}</span><small class="muted">${n<0?"vorbei":dl(n)}</small><button class="x e" onclick="exe(${e.i})" title="Bearbeiten">✎</button><button class="x" onclick="exx(${e.i})">×</button></div>`}).join("")||'<p class="muted">Keine Klausuren eingetragen.</p>'}
+ $("exl").innerHTML=L.map(e=>{const n=daysTo(e.d);return `<div class="ev" style="${n<0?"opacity:.45":""}"><b>${new Date(e.d).toLocaleDateString("de-DE",{day:"2-digit",month:"short"})}</b><span style="flex:1">${esc(e.s)}${e.t?" – "+esc(e.t):""}</span><small class="muted">${n<0?"vorbei":dl(n)}</small><button class="x e" data-click="exe(${e.i})" title="Bearbeiten">✎</button><button class="x" data-click="exx(${e.i})">×</button></div>`}).join("")||'<p class="muted">Keine Klausuren eingetragen.</p>'}
 window.exx=i=>{S.exams.splice(i,1);save();ex()};
 window.exe=i=>{const e=S.exams[i];editItem("Klausur bearbeiten",[{k:"s",label:"Fach",req:1},{k:"d",label:"Datum",type:"date",req:1},{k:"t",label:"Thema"}],{s:e.s,d:e.d,t:e.t||""},v=>{Object.assign(e,v);save();ex()})};
 add("exa",()=>{if(!$("exs").value.trim()||!$("exd").value)return;S.exams.push({s:$("exs").value.trim(),d:$("exd").value,t:$("ext").value.trim()});$("ext").value="";save();ex()});
@@ -37,7 +37,7 @@ const fmtN=n=>String(n).replace(".",",");
 function gr(){const c=gcfg(),g={};
  S.grades.forEach((x,i)=>(g[x.s]=g[x.s]||[]).push({...x,i}));
  const fs=Object.keys(g).sort((a,b)=>a.localeCompare(b,"de")),avgs=[];
- const chip=x=>`<span class="gr" style="color:${gcol(x.n)}">${fmtN(x.n)}${x.w>1?"²":""}<button class="x e" onclick="gre(${x.i})" title="Bearbeiten">✎</button><button class="x" onclick="grx(${x.i})" title="Löschen">×</button></span>`;
+ const chip=x=>`<span class="gr" style="color:${gcol(x.n)}">${fmtN(x.n)}${x.w>1?"²":""}<button class="x e" data-click="gre(${x.i})" title="Bearbeiten">✎</button><button class="x" data-click="grx(${x.i})" title="Löschen">×</button></span>`;
  const line=(lab,arr,av)=>`<div class="gl"><span class="muted">${lab}</span><span>${arr.length?`<b>Ø ${fmt1(av)}</b> · ${arr.map(chip).join("")}`:'<span class="muted">–</span>'}</span></div>`;
  $("grl").innerHTML=fs.map((f,k)=>{const L=g[f],A=L.filter(x=>x.t!=="m"),M=L.filter(x=>x.t==="m"),a=avgW(A),m=avgW(M),own=c.subj[f],p=own>0?own:c.a;
   const avg=a!=null&&m!=null?(a*p+m*(100-p))/100:(a!=null?a:m);avgs.push(avg);

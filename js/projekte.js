@@ -9,9 +9,9 @@ function projects(){
  cur=-1;$("pwrap").style.display="";$("pv").style.display="none";
  let nid=0;S.projects.forEach(p=>{if(!p.id){p.id="p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);nid=1}});if(nid)save();
  $("pl").innerHTML=S.projects.map((p,i)=>{const t=p.tasks||[],d=t.filter(x=>x.st===2).length;
-  return `<div class="card pj w" data-w="${esc(p.id)}" data-t="${esc(p.n)}" data-c="4" style="cursor:pointer" onclick="if(!document.body.classList.contains('edit'))po(${i})"><h2>${esc(p.n)}</h2><p>${esc(p.d||"")}</p><div class="bar"><i style="width:${pct(p)}%"></i></div><div style="display:flex;justify-content:space-between;align-items:center"><span class="muted">${t.length?d+"/"+t.length+" Aufgaben":"Noch keine Aufgaben"} · ${pct(p)}%</span><span><button class="x e" onclick="event.stopPropagation();pe(${i})" title="Bearbeiten">✎</button><button class="x" onclick="event.stopPropagation();pdl(${i})">×</button></span></div></div>`}).join("")||'<p class="muted">Noch keine Projekte.</p>';
+  return `<div class="card pj w" data-w="${esc(p.id)}" data-t="${esc(p.n)}" data-c="4" style="cursor:pointer" data-click="poc(${i})"><h2>${esc(p.n)}</h2><p>${esc(p.d||"")}</p><div class="bar"><i style="width:${pct(p)}%"></i></div><div style="display:flex;justify-content:space-between;align-items:center"><span class="muted">${t.length?d+"/"+t.length+" Aufgaben":"Noch keine Aufgaben"} · ${pct(p)}%</span><span><button class="x e" data-click="event.stopPropagation();pe(${i})" title="Bearbeiten">✎</button><button class="x" data-click="event.stopPropagation();pdl(${i})">×</button></span></div></div>`}).join("")||'<p class="muted">Noch keine Projekte.</p>';
  Lay.refresh()}
-window.po=i=>{cur=i;projects()};
+window.po=i=>{cur=i;projects()};window.poc=i=>{if(!document.body.classList.contains("edit"))po(i)};
 window.pe=i=>{const p=S.projects[i];editItem("Projekt bearbeiten",[{k:"n",label:"Projektname",req:1},{k:"d",label:"Beschreibung",type:"textarea"}],{n:p.n,d:p.d||""},v=>{p.n=v.n;p.d=v.d;save();projects()})};
 window.pdl=i=>{if(!confirm("Projekt samt Aufgaben löschen?"))return;const id=S.projects[i].id;Files.purge(...(S.projects[i].tasks||[]));S.projects.splice(i,1);if(id)Lay.drop("projekte",id);save();projects()};
 $("padd").onclick=()=>{const n=$("pn").value.trim();if(!n)return;S.projects.push({id:"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),n,d:$("pd").value,p:0,tasks:[]});$("pn").value=$("pd").value="";save();projects()};
@@ -19,7 +19,7 @@ $("padd").onclick=()=>{const n=$("pn").value.trim();if(!n)return;S.projects.push
 /* Aufgaben-Darstellung */
 const badges=x=>`<span class="bg" style="--c:${PC[x.pr]}">${PR[x.pr]}</span>`+(x.d?`<span class="bg" style="${daysTo(x.d)<0&&x.st!==2?"--c:#f87171":""}">📅 ${new Date(x.d).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"})}</span>`:"")+(x.l?`<span class="bg" style="--c:var(--p)">${esc(x.l)}</span>`:"")+(x.cl.length?`<span class="bg">☑ ${x.cl.filter(c=>c.done).length}/${x.cl.length}</span>`:"")+(x.files&&x.files.length?`<span class="bg">📎 ${x.files.length}</span>`:"");
 const card=(x,i)=>`<div class="tk" draggable="true" data-i="${i}"><b>${esc(x.t)}</b>${badges(x)}</div>`;
-const row=(x,i)=>`<li class="row tr ${x.st===2?"done":""}" data-i="${i}"><input type="checkbox" ${x.st===2?"checked":""} onchange="tdn(${i})"><span>${esc(x.t)}</span><div>${badges(x)}</div></li>`;
+const row=(x,i)=>`<li class="row tr ${x.st===2?"done":""}" data-i="${i}"><input type="checkbox" ${x.st===2?"checked":""} data-change="tdn(${i})"><span>${esc(x.t)}</span><div>${badges(x)}</div></li>`;
 window.tdn=i=>{const x=P().tasks[i];x.st=x.st===2?0:2;save();detail()};
 
 function detail(){
@@ -45,7 +45,7 @@ function detail(){
 
 /* Aufgaben-Fenster (alle Felder direkt bearbeitbar) */
 function openT(i){tc=i;const x=P().tasks[i];$("mt").value=x.t;$("ms").value=x.st;$("mp").value=x.pr;$("md").value=x.d||"";$("ml").value=x.l||"";$("mn").value=x.n||"";cl();Files.mount($("mfi"),x);$("tm").style.display="flex"}
-function cl(){const x=P().tasks[tc];$("mcl").innerHTML=x.cl.map((c,j)=>`<li class="row ${c.done?"done":""}"><input type="checkbox" ${c.done?"checked":""} onchange="cck(${j})"><span>${esc(c.t)}</span><button class="x e" onclick="cce(${j})" title="Bearbeiten">✎</button><button class="x" onclick="ccx(${j})">×</button></li>`).join("")}
+function cl(){const x=P().tasks[tc];$("mcl").innerHTML=x.cl.map((c,j)=>`<li class="row ${c.done?"done":""}"><input type="checkbox" ${c.done?"checked":""} data-change="cck(${j})"><span>${esc(c.t)}</span><button class="x e" data-click="cce(${j})" title="Bearbeiten">✎</button><button class="x" data-click="ccx(${j})">×</button></li>`).join("")}
 window.cck=j=>{const c=P().tasks[tc].cl[j];c.done=!c.done;save();cl()};
 window.cce=j=>{const c=P().tasks[tc].cl[j];editItem("Punkt bearbeiten",[{k:"t",label:"Text",req:1}],{t:c.t},v=>{c.t=v.t;save();cl()})};
 window.ccx=j=>{P().tasks[tc].cl.splice(j,1);save();cl()};

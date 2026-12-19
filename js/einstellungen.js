@@ -1,5 +1,5 @@
 /* einstellungen.js – Name, Kalender, Wetter-Ort, Farbthema, Erinnerungen, Backup, Konto */
-function themes(){$("thd").innerHTML=Object.keys(THEMES).map(k=>`<button style="background:${THEMES[k][0]};color:${THEMES[k][0]}" class="${(S.theme||"purple")===k?"on":""}" onclick="sth('${k}')" title="${k}"></button>`).join("")}
+function themes(){$("thd").innerHTML=Object.keys(THEMES).map(k=>`<button style="background:${THEMES[k][0]};color:${THEMES[k][0]}" class="${(S.theme||"purple")===k?"on":""}" data-click="sth('${k}')" title="${k}"></button>`).join("")}
 window.sth=k=>{S.theme=k;save();applyTheme();themes()};
 function fill(){$("sn").value=S.name;$("sc").value=S.cal;$("sk").value=S.key;$("sw").value=S.city||"Hennef";$("snt").checked=!!S.notify;themes()}
 onRender(fill);

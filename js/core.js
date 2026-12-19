@@ -11,6 +11,28 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 /* Links: nur http(s) erlauben (kein javascript: o. Ä.); für CSS url('…') zusätzlich Sonderzeichen kodieren */
 const safeUrl=u=>{u=String(u||"").trim();return /^https?:\/\//i.test(u)?u:"#"};
 const cssUrl=u=>{u=String(u||"").trim();return /^https:\/\//i.test(u)?u.replace(/['"()\\\s<>]/g,c=>"%"+c.charCodeAt(0).toString(16).padStart(2,"0")):""};
+/* Ereignisse ohne onclick-Attribute (für eine strenge CSP): Elemente tragen data-click="funktion(arg, …)" bzw. data-change="…".
+   Erlaubt sind nur Aufrufe eigener (nicht eingebauter) globaler Funktionen mit einfachen Argumenten. */
+function evArg(a,el,e){a=a.trim();let m;
+ if(/^-?\d+(\.\d+)?$/.test(a))return +a;
+ if((m=a.match(/^'([^']*)'$/))||(m=a.match(/^"([^"]*)"$/)))return m[1];
+ if(a==="true")return true;if(a==="false")return false;if(a==="null")return null;
+ if(a==="this")return el;if(a==="event")return e;
+ if(/^this\.(value|checked|textContent)$/.test(a))return el[a.slice(5)];
+ throw new Error("Argument nicht erlaubt: "+a)}
+function evRun(code,el,e){
+ for(const st of code.split(";")){const s=st.trim();if(!s)continue;
+  if(s==="event.stopPropagation()"){e.stopPropagation();continue}
+  const m=s.match(/^([A-Za-z_$][\w$]*)\(([\s\S]*)\)$/);if(!m)throw new Error("Aktion nicht erlaubt: "+s);
+  const f=window[m[1]];
+  if(typeof f!=="function"||!Object.prototype.hasOwnProperty.call(window,m[1])||/\[native code\]/.test(Function.prototype.toString.call(f)))throw new Error("Funktion nicht erlaubt: "+m[1]);
+  const args=[],re=/\s*('[^']*'|"[^"]*"|[^,]+?)\s*(?:,|$)/g;let x;
+  if(m[2].trim())while((x=re.exec(m[2]))&&x[0]!==""){args.push(evArg(x[1],el,e));if(re.lastIndex>=m[2].length)break}
+  f.apply(el,args)}}
+document.addEventListener("click",e=>{let el=e.target.closest&&e.target.closest("[data-click]");
+ while(el){try{evRun(el.dataset.click,el,e)}catch(x){console.error(x)}
+  if(e.cancelBubble)break;el=el.parentElement&&el.parentElement.closest("[data-click]")}});
+document.addEventListener("change",e=>{const el=e.target.closest&&e.target.closest("[data-change]");if(el)try{evRun(el.dataset.change,el,e)}catch(x){console.error(x)}});
 /* Was in die Cloud und ins Backup geht: ohne den Google-API-Key (der bleibt nur auf diesem Gerät) */
 const cloudData=()=>{const d={...S};delete d.key;return d};
 /* Wasser: gespeichert in ml (h.wml); alte Werte in Gläsern (h.water) werden umgerechnet */

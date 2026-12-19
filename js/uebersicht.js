@@ -22,7 +22,7 @@ progress();setInterval(progress,60000);
 
 function tasks(){
  const PRC=["#9ca3af","#facc15","#f87171"],t0=ymd(new Date());
- $("tl").innerHTML=S.tasks.map((t,i)=>({...t,i})).sort((a,b)=>(a.done-b.done)||((b.pr??1)-(a.pr??1))||((a.d||"9").localeCompare(b.d||"9"))).map(t=>`<li class="row ${t.done?"done":""}"><input type="checkbox" ${t.done?"checked":""} onchange="tg(${t.i})"><span>${esc(t.t)}</span><span style="flex:none;color:${PRC[t.pr??1]}" title="Priorität">●</span>${t.d?`<small class="muted" style="${t.d<t0&&!t.done?"color:#f87171":""}">${dl(daysTo(t.d))}</small>`:""}${t.rep?'<small title="wiederkehrend">🔁</small>':""}<button class="x" onclick="tfi(${t.i})" title="Anhänge (Screenshots, Dateien)">📎${t.files&&t.files.length?t.files.length:""}</button><button class="x e" onclick="te(${t.i})" title="Bearbeiten">✎</button><button class="x" onclick="td(${t.i})">×</button></li>`).join("")||'<p class="muted">Keine Aufgaben – genieß den Tag.</p>';
+ $("tl").innerHTML=S.tasks.map((t,i)=>({...t,i})).sort((a,b)=>(a.done-b.done)||((b.pr??1)-(a.pr??1))||((a.d||"9").localeCompare(b.d||"9"))).map(t=>`<li class="row ${t.done?"done":""}"><input type="checkbox" ${t.done?"checked":""} data-change="tg(${t.i})"><span>${esc(t.t)}</span><span style="flex:none;color:${PRC[t.pr??1]}" title="Priorität">●</span>${t.d?`<small class="muted" style="${t.d<t0&&!t.done?"color:#f87171":""}">${dl(daysTo(t.d))}</small>`:""}${t.rep?'<small title="wiederkehrend">🔁</small>':""}<button class="x" data-click="tfi(${t.i})" title="Anhänge (Screenshots, Dateien)">📎${t.files&&t.files.length?t.files.length:""}</button><button class="x e" data-click="te(${t.i})" title="Bearbeiten">✎</button><button class="x" data-click="td(${t.i})">×</button></li>`).join("")||'<p class="muted">Keine Aufgaben – genieß den Tag.</p>';
  const d=S.tasks.filter(t=>t.done).length,n=S.tasks.length;
  $("s1").textContent=d+"/"+n;$("b1").style.width=(n?d/n*100:0)+"%";$("s2").textContent=n-d;
  $("s3").textContent=S.projects.length;$("s3s").textContent=S.projects.filter(p=>{const t=p.tasks||[];return !t.length||t.some(x=>x.st!==2)}).length+" aktiv";ptasks()}
@@ -50,9 +50,9 @@ const FEEDS={Welt:"https://www.tagesschau.de/index~rss2.xml",Technik:"https://ww
 "Autos & Motorräder":"https://news.google.com/rss/search?q="+encodeURIComponent("Auto OR Motorrad")+"&hl=de&gl=DE&ceid=DE:de",
 Gaming:"https://news.google.com/rss/search?q="+encodeURIComponent("Gaming OR Videospiele")+"&hl=de&gl=DE&ceid=DE:de",
 "Aktien & Finanzen":"https://news.google.com/rss/search?q="+encodeURIComponent("Aktien OR Börse OR DAX OR Finanzen")+"&hl=de&gl=DE&ceid=DE:de"};
-let ntab=Object.keys(FEEDS)[0];const ncache={};
+let ntab=Object.keys(FEEDS)[0];const ncache={};window.nts=t=>{ntab=t;news()};
 const ago=d=>{const m=Math.max(0,(Date.now()-new Date(d.replace(" ","T")+"Z"))/6e4);return m<60?"vor "+Math.round(m)+" Min.":m<1440?"vor "+Math.round(m/60)+" Std.":"vor "+Math.round(m/1440)+" Tg."};
-function ntabs(){$("ntabs").innerHTML=Object.keys(FEEDS).map(k=>`<button class="${k===ntab?"on":""}" onclick="ntab=this.textContent;news()">${esc(k)}</button>`).join("")}
+function ntabs(){$("ntabs").innerHTML=Object.keys(FEEDS).map(k=>`<button class="${k===ntab?"on":""}" data-click="nts(this.textContent)">${esc(k)}</button>`).join("")}
 async function news(){ntabs();const box=$("news");
  try{if(!ncache[ntab]){box.textContent="Lade …";const r=await fetch("https://api.rss2json.com/v1/api.json?rss_url="+encodeURIComponent(FEEDS[ntab]));const j=await r.json();if(!j.items)throw 0;ncache[ntab]=j.items.slice(0,8)}
   box.innerHTML=ncache[ntab].map(i=>{let t=i.title,src=(i.author||"").trim();const k=t.lastIndexOf(" - ");if(k>0&&!src){src=t.slice(k+3);t=t.slice(0,k)}
@@ -65,7 +65,7 @@ async function news(){ntabs();const box=$("news");
 /* ---------- Gewohnheiten ---------- */
 function habits(){const t=ymd(new Date()),days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return ymd(d)});
  $("hl").innerHTML=S.habits.map((h,i)=>{let st=0,d=new Date();if(!h.log[t])d.setDate(d.getDate()-1);while(h.log[ymd(d)]){st++;d.setDate(d.getDate()-1)}
-  return `<li class="row"><span>${esc(h.n)}</span><div>${days.map(x=>`<i class="dot ${h.log[x]?"on":""} ${x===t?"t":""}" onclick="hg(${i},'${x}')"></i>`).join("")}</div><small class="muted" style="min-width:34px;text-align:right">🔥${st}</small><button class="x e" onclick="hr(${i})" title="Umbenennen">✎</button><button class="x" onclick="hd(${i})">×</button></li>`}).join("")||'<p class="muted">Lege deine erste Gewohnheit an.</p>'}
+  return `<li class="row"><span>${esc(h.n)}</span><div>${days.map(x=>`<i class="dot ${h.log[x]?"on":""} ${x===t?"t":""}" data-click="hg(${i},'${x}')"></i>`).join("")}</div><small class="muted" style="min-width:34px;text-align:right">🔥${st}</small><button class="x e" data-click="hr(${i})" title="Umbenennen">✎</button><button class="x" data-click="hd(${i})">×</button></li>`}).join("")||'<p class="muted">Lege deine erste Gewohnheit an.</p>'}
 window.hg=(i,d)=>{const l=S.habits[i].log;l[d]?delete l[d]:l[d]=1;save();habits()};
 window.hr=i=>{const h=S.habits[i];editItem("Gewohnheit umbenennen",[{k:"n",label:"Name",req:1}],{n:h.n},v=>{h.n=v.n;save();habits()})};
 window.hd=i=>{S.habits.splice(i,1);save();habits()};
@@ -120,13 +120,13 @@ setInterval(weather,1800000);
 function ptasks(){const lim=addD(ymd(new Date()),7),t0=ymd(new Date()),L=[],PRC=["#9ca3af","#facc15","#f87171"];
  (S.projects||[]).forEach((p,pi)=>(p.tasks||[]).forEach((x,ti)=>{if(x.st!==2&&x.d&&x.d<=lim)L.push({p:p.n,x,pi,ti})}));
  L.sort((a,b)=>a.x.d.localeCompare(b.x.d));
- $("tpj").innerHTML=L.length?'<h3 style="margin:18px 0 4px">Aus Projekten</h3><ul>'+L.slice(0,6).map(o=>`<li class="row"><input type="checkbox" onchange="ptg(${o.pi},${o.ti})"><span>${esc(o.x.t)} <small class="muted">· ${esc(o.p)}</small></span><span style="flex:none;color:${PRC[o.x.pr??1]}" title="Priorität">●</span><small class="muted" style="${o.x.d<t0?"color:#f87171":""}">${dl(daysTo(o.x.d))}</small></li>`).join("")+'</ul>':""}
+ $("tpj").innerHTML=L.length?'<h3 style="margin:18px 0 4px">Aus Projekten</h3><ul>'+L.slice(0,6).map(o=>`<li class="row"><input type="checkbox" data-change="ptg(${o.pi},${o.ti})"><span>${esc(o.x.t)} <small class="muted">· ${esc(o.p)}</small></span><span style="flex:none;color:${PRC[o.x.pr??1]}" title="Priorität">●</span><small class="muted" style="${o.x.d<t0?"color:#f87171":""}">${dl(daysTo(o.x.d))}</small></li>`).join("")+'</ul>':""}
 window.ptg=(pi,ti)=>{const x=S.projects[pi].tasks[ti];if(x.st===2){x.st=0;unlog(x.t)}else{x.st=2;logDone(x.t)}save();tasks()};
 
 /* ---------- Gesundheit heute (Stimmung und Wasser) ---------- */
 const hday=()=>((S.health||{})[ymd(new Date())])||{};
 function health(){const h=hday();
- $("hw2").innerHTML=`<div class="emo" style="margin-bottom:14px">${["😞","🙁","😐","🙂","😄"].map((e,i)=>`<button class="${h.mood===i+1?"on":""}" onclick="hmo(${i+1})">${e}</button>`).join("")}</div><div class="hb" style="margin:0"><span style="width:auto">💧</span><div class="bar"><i style="width:${Math.min(100,wml(h)/WGOAL()*100)}%"></i></div><button class="btn" style="padding:3px 11px" onclick="hwa2(-1)">−</button><b style="min-width:64px;text-align:center">${fmtW(wml(h))}</b><button class="btn" style="padding:3px 11px" onclick="hwa2(1)">+</button></div><p class="muted" style="margin-top:8px">Ziel: ${fmtW(WGOAL())} · ± = 1 Glas (${WGL()} ml)</p>`}
+ $("hw2").innerHTML=`<div class="emo" style="margin-bottom:14px">${["😞","🙁","😐","🙂","😄"].map((e,i)=>`<button class="${h.mood===i+1?"on":""}" data-click="hmo(${i+1})">${e}</button>`).join("")}</div><div class="hb" style="margin:0"><span style="width:auto">💧</span><div class="bar"><i style="width:${Math.min(100,wml(h)/WGOAL()*100)}%"></i></div><button class="btn" style="padding:3px 11px" data-click="hwa2(-1)">−</button><b style="min-width:64px;text-align:center">${fmtW(wml(h))}</b><button class="btn" style="padding:3px 11px" data-click="hwa2(1)">+</button></div><p class="muted" style="margin-top:8px">Ziel: ${fmtW(WGOAL())} · ± = 1 Glas (${WGL()} ml)</p>`}
 function hup(k,v){const t=ymd(new Date());S.health=S.health||{};const h=(S.health[t]=S.health[t]||{});if(v===undefined)delete h[k];else h[k]=v;if(!Object.keys(h).length)delete S.health[t];save();health()}
 window.hmo=v=>hup("mood",hday().mood===v?undefined:v);
 window.hwa2=d=>{const t=ymd(new Date());S.health=S.health||{};const h=(S.health[t]=S.health[t]||{});const n=Math.max(0,wml(h)+d*WGL());delete h.water;if(n>0)h.wml=n;else delete h.wml;if(!Object.keys(h).length)delete S.health[t];save();health()};
