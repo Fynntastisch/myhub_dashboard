@@ -17,44 +17,63 @@ window.pdl=i=>{if(!confirm("Projekt samt Aufgaben löschen?"))return;const id=S.
 $("padd").onclick=()=>{const n=$("pn").value.trim();if(!n)return;S.projects.push({id:"p"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),n,d:$("pd").value,p:0,tasks:[]});$("pn").value=$("pd").value="";save();projects()};
 
 /* Aufgaben-Darstellung */
-const badges=x=>`<span class="bg" style="--c:${PC[x.pr]}">${PR[x.pr]}</span>`+(x.d?`<span class="bg" style="${daysTo(x.d)<0&&x.st!==2?"--c:#f87171":""}">📅 ${new Date(x.d).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"})}</span>`:"")+(x.l?`<span class="bg" style="--c:var(--p)">${esc(x.l)}</span>`:"")+(x.cl.length?`<span class="bg">☑ ${x.cl.filter(c=>c.done).length}/${x.cl.length}</span>`:"")+(x.files&&x.files.length?`<span class="bg">📎 ${x.files.length}</span>`:"");
+const badges=x=>`<span class="bg" style="--c:${PC[x.pr]}">${PR[x.pr]}</span>`+(x.d?`<span class="bg" style="${daysTo(x.d)<0&&x.st!==2?"--c:#f87171":""}">📅 ${new Date(x.d).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"})}</span>`:"")+(x.l?`<span class="bg" style="--c:var(--p)">${esc(x.l)}</span>`:"")+(x.sub&&x.sub.length?`<span class="bg">⤷ ${x.sub.filter(c=>c.done).length}/${x.sub.length}</span>`:"")+(x.cl.length?`<span class="bg">☑ ${x.cl.filter(c=>c.done).length}/${x.cl.length}</span>`:"")+(x.files&&x.files.length?`<span class="bg">📎 ${x.files.length}</span>`:"");
 const card=(x,i)=>`<div class="tk" draggable="true" data-i="${i}"><b>${esc(x.t)}</b>${badges(x)}</div>`;
 const row=(x,i)=>`<li class="row tr ${x.st===2?"done":""}" data-i="${i}"><input type="checkbox" ${x.st===2?"checked":""} data-change="tdn(${i})"><span>${esc(x.t)}</span><div>${badges(x)}</div></li>`;
 window.tdn=i=>{const x=P().tasks[i];x.st=x.st===2?0:2;save();detail()};
 
 function detail(){
- const p=P(),t=(p.tasks=p.tasks||[]);t.forEach(x=>{x.cl=x.cl||[];x.pr=x.pr??1;x.st=x.st??0});
+ const p=P(),t=(p.tasks=p.tasks||[]);t.forEach(x=>{x.cl=x.cl||[];x.sub=x.sub||[];x.pr=x.pr??1;x.st=x.st??0});
  const vw=mob()?"list":view; /* am Handy nur die Liste (das Board braucht Maus-Ziehen) */
  $("pwrap").style.display="none";$("pv").style.display="block";
  $("pv").innerHTML=`<div class="top"><div style="display:flex;gap:12px;align-items:center"><button class="btn" id="pb" style="background:none;border:1px solid var(--line);box-shadow:none">←</button><h1>${esc(p.n)}</h1><button class="x e" id="pen" title="Projekt bearbeiten">✎</button></div><div class="ntabs vt" style="margin:0"><button id="vb" class="${vw==="board"?"on":""}">Board</button><button id="vl" class="${vw==="list"?"on":""}">Liste</button></div></div>
  <div class="grid" id="pg2">
   <div class="card w" data-w="neu" data-t="Neue Aufgabe" data-c="12"><div class="add" style="margin:0"><input id="tn" placeholder="Neue Aufgabe …"><button class="btn" id="ta">Hinzufügen</button></div></div>
-  ${vw==="board"?[0,1,2].map(s=>`<div class="kcol w" data-w="s${s}" data-t="${ST[s]}" data-c="4" data-s="${s}"><h3>${ST[s]} <span>${t.filter(x=>x.st===s).length}</span></h3>${t.map((x,i)=>x.st===s?card(x,i):"").join("")}</div>`).join(""):`<div id="plist" class="card w" data-w="liste" data-t="Aufgabenliste" data-c="12"><ul>${t.map(row).join("")||'<p class="muted">Noch keine Aufgaben.</p>'}</ul></div>`}
+  ${vw==="board"?[0,1,2].map(s=>`<div class="kcol w" data-w="s${s}" data-t="${ST[s]}" data-c="4" data-s="${s}"><h3>${ST[s]} <span>${t.filter(x=>x.st===s).length}</span><button class="x e" style="float:right;padding:0" data-click="tnew(${s})" title="Aufgabe hinzufügen">＋</button></h3>${t.map((x,i)=>x.st===s?card(x,i):"").join("")}</div>`).join(""):`<div id="plist" class="card w" data-w="liste" data-t="Aufgabenliste" data-c="12"><ul>${t.map(row).join("")||'<p class="muted">Noch keine Aufgaben.</p>'}</ul></div>`}
  </div>`;
  Lay.mount($("pg2"),"projekt-"+vw);Lay.btn($("pv").querySelector(".top"));
  const v=$("pv");
  $("pb").onclick=()=>{cur=-1;projects()};
  $("pen").onclick=()=>pe(cur);
  $("vb").onclick=()=>{view="board";detail()};$("vl").onclick=()=>{view="list";detail()};
- const addT=()=>{const s=$("tn").value.trim();if(!s)return;t.push({t:s,st:0,pr:1,d:"",l:"",n:"",cl:[]});save();detail()};
- $("ta").onclick=addT;$("tn").onkeydown=e=>{if(e.key==="Enter")addT()};
+ $("ta").onclick=()=>newT(0,$("tn").value.trim());$("tn").onkeydown=e=>{if(e.key==="Enter")newT(0,$("tn").value.trim())};
  v.querySelectorAll(".tk,.tr").forEach(el=>el.onclick=e=>{if(e.target.closest("input"))return;openT(+el.dataset.i)});
  v.querySelectorAll(".tk").forEach(el=>el.ondragstart=e=>e.dataTransfer.setData("text/plain",el.dataset.i));
  v.querySelectorAll(".kcol").forEach(c=>{c.ondragover=e=>{e.preventDefault();c.classList.add("over")};c.ondragleave=()=>c.classList.remove("over");
   c.ondrop=e=>{e.preventDefault();const i=+e.dataTransfer.getData("text/plain");if(t[i]){t[i].st=+c.dataset.s;save();detail()}}})}
 
 /* Aufgaben-Fenster (alle Felder direkt bearbeitbar) */
-function openT(i){tc=i;const x=P().tasks[i];$("mt").value=x.t;$("ms").value=x.st;$("mp").value=x.pr;$("md").value=x.d||"";$("ml").value=x.l||"";$("mn").value=x.n||"";cl();Files.mount($("mfi"),x);$("tm").style.display="flex"}
+let fresh=false;
+function newT(st,title){const t=P().tasks;t.push({t:title||"",st:+st||0,pr:1,d:"",l:"",n:"",cl:[],sub:[]});$("tn").value="";openT(t.length-1,true)}
+window.tnew=st=>newT(st,"");
+function openT(i,isNew){tc=i;fresh=!!isNew;const x=P().tasks[i];x.sub=x.sub||[];$("tm").querySelector("h3").textContent=isNew?"Neue Aufgabe":"Aufgabe";$("mdel").textContent=isNew?"✕ Verwerfen":"🗑 Löschen";$("msi").value="";$("mt").value=x.t;$("ms").value=x.st;$("mp").value=x.pr;$("md").value=x.d||"";$("ml").value=x.l||"";$("mn").value=x.n||"";cl();subL();Files.mount($("mfi"),x);$("tm").style.display="flex";(isNew&&!x.t?$("mt"):isNew?$("msi"):$("mt")).focus()}
 function cl(){const x=P().tasks[tc];$("mcl").innerHTML=x.cl.map((c,j)=>`<li class="row ${c.done?"done":""}"><input type="checkbox" ${c.done?"checked":""} data-change="cck(${j})"><span>${esc(c.t)}</span><button class="x e" data-click="cce(${j})" title="Bearbeiten">✎</button><button class="x" data-click="ccx(${j})">×</button></li>`).join("")}
 window.cck=j=>{const c=P().tasks[tc].cl[j];c.done=!c.done;save();cl()};
 window.cce=j=>{const c=P().tasks[tc].cl[j];editItem("Punkt bearbeiten",[{k:"t",label:"Text",req:1}],{t:c.t},v=>{c.t=v.t;save();cl()})};
 window.ccx=j=>{P().tasks[tc].cl.splice(j,1);save();cl()};
+/* Unteraufgaben */
+const subOf=()=>{const x=P().tasks[tc];return x.sub=x.sub||[]};
+function subL(){const s=subOf(),d=s.filter(c=>c.done).length;
+ $("msc").textContent=s.length?d+"/"+s.length:"";
+ $("msb").style.display=s.length?"":"none";$("msb").firstChild.style.width=(s.length?Math.round(d/s.length*100):0)+"%";
+ $("msl").innerHTML=s.map((c,j)=>`<li class="row ${c.done?"done":""}"><input type="checkbox" ${c.done?"checked":""} data-change="sck(${j})"><span data-click="sce(${j})" style="cursor:pointer">${esc(c.t)}</span>${c.d?`<small class="muted" style="${daysTo(c.d)<0&&!c.done?"color:#f87171":""}">📅 ${new Date(c.d).toLocaleDateString("de-DE",{day:"2-digit",month:"2-digit"})}</small>`:""}<small style="color:${PC[c.pr??1]}" title="Priorität">●</small><button class="x e" data-click="sce(${j})" title="Bearbeiten">✎</button><button class="x" data-click="scx(${j})">×</button></li>`).join("")}
+window.sck=j=>{const c=subOf()[j];c.done=!c.done;save();subL()};
+window.sce=j=>{const c=subOf()[j];editItem("Unteraufgabe bearbeiten",[{k:"t",label:"Titel",req:1},{k:"pr",label:"Priorität",type:"select",opts:[[0,"Niedrig"],[1,"Mittel"],[2,"Hoch"]]},{k:"d",label:"Fällig am",type:"date"}],{t:c.t,pr:c.pr??1,d:c.d||""},v=>{c.t=v.t;c.pr=+v.pr;c.d=v.d;save();subL()})};
+window.scx=j=>{subOf().splice(j,1);save();subL()};
+const addS=()=>{const v=$("msi").value.trim();if(!v||tc<0)return;subOf().push({t:v,done:false,pr:1,d:""});$("msi").value="";save();subL()};
+$("msa").onclick=addS;$("msi").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();addS()}};
 $("mca").onclick=()=>{const v=$("mci").value.trim();if(!v)return;P().tasks[tc].cl.push({t:v,done:false});$("mci").value="";save();cl()};
 $("mci").onkeydown=e=>{if(e.key==="Enter")$("mca").click()};
 [["mt","t"],["ms","st",1],["mp","pr",1],["md","d"],["ml","l"],["mn","n"]].forEach(([id,k,num])=>$(id).addEventListener("input",()=>{if(tc<0)return;P().tasks[tc][k]=num?+$(id).value:$(id).value;save()}));
-const closeT=()=>{$("tm").style.display="none";tc=-1;Files.release();detail()};
+/* Neue Aufgabe ohne Inhalt wird beim Schließen verworfen; ein leerer Titel bekommt einen Platzhalter */
+const emptyT=x=>!x.t.trim()&&!x.n&&!x.l&&!x.d&&!(x.cl||[]).length&&!(x.sub||[]).length&&!(x.files||[]).length;
+const closeT=()=>{const x=tc>=0&&P()?P().tasks[tc]:null;
+ if(x&&!x.t.trim()){if(fresh&&emptyT(x))P().tasks.splice(tc,1);else x.t=fresh?"Neue Aufgabe":"Unbenannte Aufgabe"}
+ if(x)save();
+ $("tm").style.display="none";tc=-1;fresh=false;Files.release();detail()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("tm").style.display==="flex"&&$("edm").style.display!=="flex")closeT()});
 $("mok").onclick=closeT;
 $("tm").onclick=e=>{if(e.target===$("tm"))closeT()};
-$("mdel").onclick=()=>{Files.purge(P().tasks[tc]);P().tasks.splice(tc,1);save();closeT()};
+$("mdel").onclick=()=>{const x=P().tasks[tc];if(!x)return;if(!fresh&&(x.sub||[]).length&&!confirm("Aufgabe samt Unteraufgaben löschen?"))return;Files.purge(x);P().tasks.splice(tc,1);tc=-1;save();closeT()};
 try{const o=sessionStorage.getItem("openProj");if(o!==null){sessionStorage.removeItem("openProj");cur=+o}}catch(e){}
 onRender(projects);
