@@ -10,7 +10,7 @@
 <link rel="icon" href="img/icon-192.png">
 <link rel="apple-touch-icon" href="img/icon-192.png">
 <meta name="theme-color" content="#07050c">
-<link rel="stylesheet" href="css/style.css?v=20261219a">
+<link rel="stylesheet" href="css/style.css?v=20261220a">
 </head>
 <body>
 <div id="login"><div class="card"><div class="logo" style="padding:0 0 14px">MY<b>/</b>HUB</div><h1>Willkommen zurück</h1><p class="muted">Melde dich an, um dein Dashboard zu öffnen.</p>
@@ -46,9 +46,9 @@
 </div>
 <div id="pv" style="display:none"></div>
 <div class="modal" id="tm"><div class="card mc"><h3>Aufgabe</h3>
- <input id="mt" placeholder="Titel">
- <div class="mrow"><select id="ms"><option value="0">Zu erledigen</option><option value="1">In Arbeit</option><option value="2">Erledigt</option></select><select id="mp"><option value="0">Niedrig</option><option value="1">Mittel</option><option value="2">Hoch</option></select><input id="md" type="date" style="margin:0"></div>
- <input id="ml" placeholder="Label (z. B. Schule, Privat)">
+ <input id="mt" placeholder="Titel *"><div class="fm" id="et"></div>
+ <div class="mrow"><select id="ms"><option value="0">Zu erledigen</option><option value="1">In Arbeit</option><option value="2">Erledigt</option></select><select id="mp"><option value="0">Niedrig</option><option value="1">Mittel</option><option value="2">Hoch</option></select><input id="md" type="date" style="margin:0" title="Datum (Pflichtfeld)"></div><div class="fm" id="ed"></div>
+ <input id="ml" placeholder="Label * (z. B. Schule, Privat)"><div class="fm" id="el"></div>
  <textarea id="mn" rows="3" placeholder="Notizen"></textarea>
  <h3>Unteraufgaben <small class="muted" id="msc"></small></h3><div class="bar" id="msb" style="display:none"><i></i></div><ul id="msl"></ul><div class="add"><input id="msi" placeholder="Unteraufgabe hinzufügen …"><button class="btn" id="msa">+</button></div>
  <h3>Checkliste</h3><ul id="mcl"></ul><div class="add"><input id="mci" placeholder="Punkt hinzufügen …"><button class="btn" id="mca">+</button></div>
@@ -63,7 +63,7 @@
 <script src="js/core.js?v=20261219a"></script>
 <script src="js/edit.js?v=20261219a"></script>
 <script src="js/files.js?v=20261219a"></script>
-<script src="js/projekte.js?v=20261219b"></script>
+<script src="js/projekte.js?v=20261220a"></script>
 <script src="js/nav.js?v=20261219a"></script>
 <script src="js/layout.js?v=20261219a"></script>
 <script src="js/suche.js?v=20261219a"></script>
