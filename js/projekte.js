@@ -43,16 +43,18 @@ function detail(){
   c.ondrop=e=>{e.preventDefault();const i=+e.dataTransfer.getData("text/plain");if(t[i]){t[i].st=+c.dataset.s;save();detail()}}})}
 
 /* Aufgaben-Fenster (alle Felder direkt bearbeitbar) */
-let fresh=false;
-function newT(st,title){const t=P().tasks;t.push({t:title||"",st:+st||0,pr:1,d:"",l:"",n:"",cl:[],sub:[]});$("tn").value="";openT(t.length-1,true)}
+let fresh=false,draft=null;
+/* Neue Aufgaben sind zuerst nur ein Entwurf und kommen erst in die Liste, wenn Titel, Datum und Label ausgefüllt sind */
+const T=()=>draft||P().tasks[tc];
+function newT(st,title){draft={t:title||"",st:+st||0,pr:1,d:"",l:"",n:"",cl:[],sub:[]};$("tn").value="";openT(P().tasks.length,true)}
 window.tnew=st=>newT(st,"");
-function openT(i,isNew){tc=i;fresh=!!isNew;const x=P().tasks[i];x.sub=x.sub||[];$("tm").querySelector("h3").textContent=isNew?"Neue Aufgabe":"Aufgabe";$("mdel").textContent=isNew?"✕ Verwerfen":"🗑 Löschen";$("msi").value="";$("mt").value=x.t;$("ms").value=x.st;$("mp").value=x.pr;$("md").value=x.d||"";$("ml").value=x.l||"";$("mn").value=x.n||"";cl();subL();Files.mount($("mfi"),x);$("tm").style.display="flex";(isNew&&!x.t?$("mt"):isNew?$("msi"):$("mt")).focus()}
-function cl(){const x=P().tasks[tc];$("mcl").innerHTML=x.cl.map((c,j)=>`<li class="row ${c.done?"done":""}"><input type="checkbox" ${c.done?"checked":""} data-change="cck(${j})"><span>${esc(c.t)}</span><button class="x e" data-click="cce(${j})" title="Bearbeiten">✎</button><button class="x" data-click="ccx(${j})">×</button></li>`).join("")}
-window.cck=j=>{const c=P().tasks[tc].cl[j];c.done=!c.done;save();cl()};
-window.cce=j=>{const c=P().tasks[tc].cl[j];editItem("Punkt bearbeiten",[{k:"t",label:"Text",req:1}],{t:c.t},v=>{c.t=v.t;save();cl()})};
-window.ccx=j=>{P().tasks[tc].cl.splice(j,1);save();cl()};
+function openT(i,isNew){tc=i;fresh=!!isNew;const x=isNew?draft:P().tasks[i];x.sub=x.sub||[];clearErr();$("tm").querySelector("h3").textContent=isNew?"Neue Aufgabe":"Aufgabe";$("mdel").textContent=isNew?"✕ Verwerfen":"🗑 Löschen";$("msi").value="";$("mt").value=x.t;$("ms").value=x.st;$("mp").value=x.pr;$("md").value=x.d||"";$("ml").value=x.l||"";$("mn").value=x.n||"";cl();subL();Files.mount($("mfi"),x);$("tm").style.display="flex";(isNew&&!x.t?$("mt"):isNew?$("msi"):$("mt")).focus()}
+function cl(){const x=T();$("mcl").innerHTML=x.cl.map((c,j)=>`<li class="row ${c.done?"done":""}"><input type="checkbox" ${c.done?"checked":""} data-change="cck(${j})"><span>${esc(c.t)}</span><button class="x e" data-click="cce(${j})" title="Bearbeiten">✎</button><button class="x" data-click="ccx(${j})">×</button></li>`).join("")}
+window.cck=j=>{const c=T().cl[j];c.done=!c.done;save();cl()};
+window.cce=j=>{const c=T().cl[j];editItem("Punkt bearbeiten",[{k:"t",label:"Text",req:1}],{t:c.t},v=>{c.t=v.t;save();cl()})};
+window.ccx=j=>{T().cl.splice(j,1);save();cl()};
 /* Unteraufgaben */
-const subOf=()=>{const x=P().tasks[tc];return x.sub=x.sub||[]};
+const subOf=()=>{const x=T();return x.sub=x.sub||[]};
 function subL(){const s=subOf(),d=s.filter(c=>c.done).length;
  $("msc").textContent=s.length?d+"/"+s.length:"";
  $("msb").style.display=s.length?"":"none";$("msb").firstChild.style.width=(s.length?Math.round(d/s.length*100):0)+"%";
@@ -62,18 +64,31 @@ window.sce=j=>{const c=subOf()[j];editItem("Unteraufgabe bearbeiten",[{k:"t",lab
 window.scx=j=>{subOf().splice(j,1);save();subL()};
 const addS=()=>{const v=$("msi").value.trim();if(!v||tc<0)return;subOf().push({t:v,done:false,pr:1,d:""});$("msi").value="";save();subL()};
 $("msa").onclick=addS;$("msi").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();addS()}};
-$("mca").onclick=()=>{const v=$("mci").value.trim();if(!v)return;P().tasks[tc].cl.push({t:v,done:false});$("mci").value="";save();cl()};
+$("mca").onclick=()=>{const v=$("mci").value.trim();if(!v)return;T().cl.push({t:v,done:false});$("mci").value="";save();cl()};
 $("mci").onkeydown=e=>{if(e.key==="Enter")$("mca").click()};
-[["mt","t"],["ms","st",1],["mp","pr",1],["md","d"],["ml","l"],["mn","n"]].forEach(([id,k,num])=>$(id).addEventListener("input",()=>{if(tc<0)return;P().tasks[tc][k]=num?+$(id).value:$(id).value;save()}));
-/* Neue Aufgabe ohne Inhalt wird beim Schließen verworfen; ein leerer Titel bekommt einen Platzhalter */
+[["mt","t"],["ms","st",1],["mp","pr",1],["md","d"],["ml","l"],["mn","n"]].forEach(([id,k,num])=>$(id).addEventListener("input",()=>{if(tc<0)return;T()[k]=num?+$(id).value:$(id).value;if(REQ.some(r=>r[0]===id)){$(id).classList.remove("inv");$(REQ.find(r=>r[0]===id)[2]).textContent=""}if(!draft)save()}));
+/* Pflichtfelder bei neuen Aufgaben: Titel, Datum, Label (rot umrandet + kleine Fehlermeldung) */
+const REQ=[["mt","t","et","Bitte einen Titel eingeben."],["md","d","ed","Bitte ein Datum auswählen."],["ml","l","el","Bitte ein Label eingeben."]];
+const clearErr=()=>REQ.forEach(([id,,e])=>{$(id).classList.remove("inv");$(e).textContent=""});
+function validT(){let first=null;
+ REQ.forEach(([id,k,e,msg])=>{const bad=!String(T()[k]||"").trim();$(id).classList.toggle("inv",bad);$(e).textContent=bad?msg:"";if(bad&&!first)first=$(id)});
+ if(first)first.focus();return !first}
 const emptyT=x=>!x.t.trim()&&!x.n&&!x.l&&!x.d&&!(x.cl||[]).length&&!(x.sub||[]).length&&!(x.files||[]).length;
-const closeT=()=>{const x=tc>=0&&P()?P().tasks[tc]:null;
- if(x&&!x.t.trim()){if(fresh&&emptyT(x))P().tasks.splice(tc,1);else x.t=fresh?"Neue Aufgabe":"Unbenannte Aufgabe"}
+const shut=()=>{$("tm").style.display="none";tc=-1;draft=null;fresh=false;Files.release();detail()};
+/* Fertig: neue Aufgabe wird nur angelegt, wenn alle Pflichtfelder gefüllt sind; bei bestehenden Aufgaben bekommt ein leerer Titel einen Platzhalter */
+const closeT=()=>{
+ if(fresh){if(!validT())return;draft.t=draft.t.trim();draft.l=draft.l.trim();P().tasks.push(draft);save();shut();return}
+ const x=tc>=0&&P()?P().tasks[tc]:null;
+ if(x&&!x.t.trim())x.t="Unbenannte Aufgabe";
  if(x)save();
- $("tm").style.display="none";tc=-1;fresh=false;Files.release();detail()};
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("tm").style.display==="flex"&&$("edm").style.display!=="flex")closeT()});
+ shut()};
+/* Esc, Klick daneben und „Verwerfen“: eine neue Aufgabe wird nicht angelegt */
+const dropT=()=>{if(!fresh){closeT();return}
+ if(!emptyT(draft)&&!confirm("Neue Aufgabe verwerfen? Sie wurde noch nicht angelegt."))return;
+ Files.purge(draft);shut()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&$("tm").style.display==="flex"&&$("edm").style.display!=="flex")dropT()});
 $("mok").onclick=closeT;
-$("tm").onclick=e=>{if(e.target===$("tm"))closeT()};
-$("mdel").onclick=()=>{const x=P().tasks[tc];if(!x)return;if(!fresh&&(x.sub||[]).length&&!confirm("Aufgabe samt Unteraufgaben löschen?"))return;Files.purge(x);P().tasks.splice(tc,1);tc=-1;save();closeT()};
+$("tm").onclick=e=>{if(e.target===$("tm"))dropT()};
+$("mdel").onclick=()=>{if(fresh){dropT();return}const x=P().tasks[tc];if(!x)return;if((x.sub||[]).length&&!confirm("Aufgabe samt Unteraufgaben löschen?"))return;Files.purge(x);P().tasks.splice(tc,1);tc=-1;save();shut()};
 try{const o=sessionStorage.getItem("openProj");if(o!==null){sessionStorage.removeItem("openProj");cur=+o}}catch(e){}
 onRender(projects);
