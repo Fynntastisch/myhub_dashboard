@@ -37,11 +37,9 @@ document.addEventListener("change",e=>{const el=e.target.closest&&e.target.close
 const cloudData=()=>{const d={...S};delete d.key;return d};
 /* Wasser: gespeichert in ml (h.wml); alte Werte in Gläsern (h.water) werden umgerechnet */
 const WGL=()=>S.glassMl>0?S.glassMl:250,WGOAL=()=>S.waterGoal>0?S.waterGoal:2000,wml=h=>h.wml!=null?h.wml:(h.water||0)*WGL();
-/* Gesundheit: Hat ein Tag Werte, zählen leere Felder (Stimmung, Energie, Schlaf, Sport, Wasser) als 0 – sonst stimmen die Durchschnitte nicht. Ohne Werte wird der Tag nicht mitgezählt. */
-const HK=["mood","energy","sleep","sport"];
-const hfill=h=>{const has=HK.some(k=>h[k]>0)||wml(h)>0;
- HK.forEach(k=>{if(has){if(h[k]==null)h[k]=0}else if(h[k]===0)delete h[k]});
- if(has){if(h.wml==null&&h.water==null)h.wml=0}else if(h.wml===0)delete h.wml;return h};
+/* Gesundheit: Hat ein Tag Werte, zählt ein leerer Sport als 0 – sonst stimmt der Sport-Durchschnitt nicht. Ohne Werte wird der Tag nicht mitgezählt. */
+const hfill=h=>{const has=["mood","energy","sleep","sport"].some(k=>h[k]>0)||wml(h)>0;
+ if(has){if(h.sport==null)h.sport=0}else if(h.sport===0)delete h.sport;return h};
 const fmtW=ml=>ml>=1000?(Math.round(ml/10)/100).toString().replace(".",",")+" l":Math.round(ml)+" ml";
 const fmtG=ml=>{const g=Math.round(ml/WGL()*10)/10;return String(g).replace(".",",")+(g===1?" Glas":" Gläser")};
 const DEFT=["08:00-08:45","08:45-09:30","09:50-10:35","10:35-11:20","11:40-12:25","12:25-13:10","13:30-14:15","14:15-15:00"];
