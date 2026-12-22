@@ -4,8 +4,16 @@ const fmt1=x=>x.toFixed(2).replace(".",",");
 const add=(id,fn)=>{$(id).onclick=fn};
 
 /* Stundenplan */
+/* Am Handy zeigt der Stundenplan einen Tag nach dem anderen (Tabs), am PC alle fünf Tage */
+let ttd=Math.min(Math.max(new Date().getDay()-1,0),4);
+const ttMob=()=>matchMedia("(max-width:700px)").matches;
 function tt(){if(!S.ttTimes||!S.ttTimes.length)S.ttTimes=DEFT.slice();
- $("tt").innerHTML="<tr><th></th>"+DAYS.map(d=>`<th>${d}</th>`).join("")+"</tr>"+S.ttTimes.map((t,r)=>`<tr><td><input data-t="${r}" value="${esc(t)}" style="width:125px"></td>`+DAYS.map((_,c)=>`<td><input data-k="${r}-${c}" value="${esc(S.tt[r+"-"+c]||"")}"></td>`).join("")+"</tr>").join("")}
+ const mob=ttMob(),cols=mob?[ttd]:DAYS.map((_,c)=>c);
+ $("ttd").innerHTML=mob?DAYS.map((d,i)=>`<button class="${i===ttd?"on":""}" data-click="ttday(${i})">${d}</button>`).join(""):"";
+ $("tt").className=mob?"one":"";
+ $("tt").innerHTML=(mob?"":"<tr><th></th>"+DAYS.map(d=>`<th>${d}</th>`).join("")+"</tr>")+S.ttTimes.map((t,r)=>`<tr><td><input data-t="${r}" value="${esc(t)}" ${mob?"":'style="width:125px"'}></td>`+cols.map(c=>`<td><input data-k="${r}-${c}" value="${esc(S.tt[r+"-"+c]||"")}"></td>`).join("")+"</tr>").join("")}
+window.ttday=i=>{ttd=i;tt()};
+matchMedia("(max-width:700px)").addEventListener("change",tt);
 $("tt").oninput=e=>{const d=e.target.dataset;if(d.k!==undefined)S.tt[d.k]=e.target.value;else if(d.t!==undefined)S.ttTimes[d.t]=e.target.value;save()};
 const mm=x=>String(Math.floor(x/60)).padStart(2,"0")+":"+String(x%60).padStart(2,"0");
 add("rowadd",()=>{if(S.ttTimes.length>=14)return;const p=String(S.ttTimes[S.ttTimes.length-1]).match(/-\s*(\d+):(\d+)/);

@@ -10,7 +10,7 @@
 <link rel="icon" href="img/icon-192.png">
 <link rel="apple-touch-icon" href="img/icon-192.png">
 <meta name="theme-color" content="#07050c">
-<link rel="stylesheet" href="css/style.css?v=20261222a">
+<link rel="stylesheet" href="css/style.css?v=20261223a">
 </head>
 <body>
 <div id="login"><div class="card"><div class="logo" style="padding:0 0 14px">MY<b>/</b>HUB</div><h1>Willkommen zurück</h1><p class="muted">Melde dich an, um dein Dashboard zu öffnen.</p>
@@ -39,7 +39,7 @@
 <section class="page on">
 <div class="top"><h1>Schule</h1></div>
 <div class="grid" data-lay="schule">
- <div class="card s12 w" data-w="stundenplan" data-t="Stundenplan" data-c="12"><h3>Stundenplan</h3><div style="overflow-x:auto"><table id="tt"></table></div><p class="muted">Die Zeiten in der linken Spalte kannst du anpassen (z. B. 08:00-08:45).</p><div class="add"><button class="btn" id="rowadd">+ Zeile hinzufügen</button><button class="btn" id="rowdel" style="background:rgba(255,255,255,.1);box-shadow:none">Letzte Zeile entfernen</button></div></div>
+ <div class="card s12 w" data-w="stundenplan" data-t="Stundenplan" data-c="12"><h3>Stundenplan</h3><div class="ntabs" id="ttd"></div><div style="overflow-x:auto"><table id="tt"></table></div><p class="muted">Die Zeiten in der linken Spalte kannst du anpassen (z. B. 08:00-08:45).</p><div class="add"><button class="btn" id="rowadd">+ Zeile hinzufügen</button><button class="btn" id="rowdel" style="background:rgba(255,255,255,.1);box-shadow:none">Letzte Zeile entfernen</button></div></div>
  <div class="card s6 w" data-w="hausaufgaben" data-t="Hausaufgaben" data-c="6"><h3>Hausaufgaben</h3><ul id="hwl"></ul><div class="add"><input id="hws" placeholder="Fach" style="max-width:100px"><input id="hwt" placeholder="Aufgabe"><input id="hwd" type="date" style="max-width:150px"><button class="btn" id="hwa">+</button></div></div>
  <div class="card s6 w" data-w="klausuren" data-t="Klausuren" data-c="6"><h3>Klausuren</h3><div id="exl"></div><div class="add"><input id="exs" placeholder="Fach" style="max-width:100px"><input id="exd" type="date" style="max-width:150px"><input id="ext" placeholder="Thema (optional)"><button class="btn" id="exa">+</button></div></div>
  <div class="card s6 w" data-w="noten" data-t="Noten" data-c="6"><h3>Noten</h3><div id="gro"></div><div id="grl"></div>
@@ -54,7 +54,7 @@
 <script src="js/config.js?v=20261219a"></script>
 <script src="js/core.js?v=20261219a"></script>
 <script src="js/edit.js?v=20261219a"></script>
-<script src="js/schule.js?v=20261222a"></script>
+<script src="js/schule.js?v=20261223a"></script>
 <script src="js/nav.js?v=20261219a"></script>
 <script src="js/layout.js?v=20261219a"></script>
 <script src="js/suche.js?v=20261219a"></script>

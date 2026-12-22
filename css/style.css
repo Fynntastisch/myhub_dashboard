@@ -117,7 +117,10 @@ body.edit .w>.wt+*{margin-top:26px}
 .w{container-type:inline-size}
 @container (max-width:560px){
  .add{flex-wrap:wrap}.add>input,.add>select{max-width:none!important;flex:1 1 130px;min-width:0}.add>.btn{flex:none}
- li.row{flex-wrap:wrap}li.row span{min-width:0;overflow-wrap:anywhere}
+ li.row{flex-wrap:wrap;row-gap:4px}
+ li.row>span:first-of-type,li.row>a:first-of-type{flex:1 1 55%;min-width:0;overflow-wrap:break-word}
+ li.row select{width:auto!important;min-width:84px}
+ li.row.tr>div{flex:1 1 100%;padding-left:34px}
  .ev{flex-wrap:wrap;gap:4px 12px}.ev b{min-width:0!important}
  .hb{flex-wrap:wrap}.hb>span{width:100%}
  .sum{gap:8px}.sum .big{font-size:1.15rem}
@@ -189,7 +192,10 @@ html,body{overflow-x:hidden;overflow-x:clip;-webkit-text-size-adjust:100%}
  .add{flex-wrap:wrap}.add>input,.add>select{max-width:none!important;flex:1 1 130px;min-width:0}.add>.btn{flex:none;min-height:42px}
  .btn{min-height:40px}.x{min-width:36px;min-height:36px}
  input[type=checkbox]{width:22px;height:22px}
- li.row{flex-wrap:wrap}li.row span{min-width:0;overflow-wrap:anywhere}
+ li.row{flex-wrap:wrap;row-gap:4px}
+ li.row>span:first-of-type,li.row>a:first-of-type{flex:1 1 55%;min-width:0;overflow-wrap:break-word}
+ li.row select{width:auto!important;min-width:84px}
+ li.row.tr>div{flex:1 1 100%;padding-left:34px}
  .ev{flex-wrap:wrap;gap:4px 12px}.ev b{min-width:0!important}
  .hb{flex-wrap:wrap}.hb>span{width:100%}
  .sum{gap:8px}.sum .big{font-size:1.15rem}
@@ -211,3 +217,14 @@ html,body{overflow-x:hidden;overflow-x:clip;-webkit-text-size-adjust:100%}
 .mc .fm{margin:-4px 0 10px}
 /* Noten: Fach mit mehreren Lehrern */
 .gtc{margin:6px 0 4px;padding:8px 10px;border:1px solid var(--line);border-radius:10px}.gtc .gsh{margin-bottom:4px}.gtn{flex:1;min-width:80px;font-weight:600;font-size:.9rem}.gavg.sm{font-size:.92rem}
+/* Handy: kompaktere Darstellung, Stundenplan nach Tag, Notizen ohne leere Karte */
+.inl{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.ntabs:empty{display:none}
+#tt.one{table-layout:fixed}#tt.one td:first-child{width:46%}#tt.one td input{min-width:0}
+@media(max-width:900px){#ned.empty{display:none}}
+@media(max-width:600px){
+ .card h3{margin-bottom:10px}
+ .ev{align-items:flex-start}
+ .gsh select{max-width:100%}
+ .tabs{flex-wrap:wrap}
+}
