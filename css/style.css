@@ -209,3 +209,5 @@ html,body{overflow-x:hidden;overflow-x:clip;-webkit-text-size-adjust:100%}
 /* Pflichtfelder: rot umrandet + kleine Fehlermeldung unter dem Feld */
 .inv{border-color:#f87171!important;box-shadow:0 0 0 3px rgba(248,113,113,.22)}
 .mc .fm{margin:-4px 0 10px}
+/* Noten: Fach mit mehreren Lehrern */
+.gtc{margin:6px 0 4px;padding:8px 10px;border:1px solid var(--line);border-radius:10px}.gtc .gsh{margin-bottom:4px}.gtn{flex:1;min-width:80px;font-weight:600;font-size:.9rem}.gavg.sm{font-size:.92rem}
