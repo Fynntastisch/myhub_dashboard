@@ -24,7 +24,7 @@ function tree(){const q=$("nsr").value.trim().toLowerCase();
  if(q){const r=S.pages.filter(p=>(p.t+" "+p.c).toLowerCase().includes(q));$("ntree").innerHTML=r.map(p=>item(p,0)).join("")||'<p class="muted">Nichts gefunden.</p>';return}
  $("ntree").innerHTML=S.pages.filter(p=>!S.folders.some(f=>f.id===p.f)).map(p=>item(p,0)).join("")+
   S.folders.map(f=>`<div class="nf"><b>📁 ${esc(f.n)}</b><span><button class="x e" data-click="nfr('${esc(f.id)}')" title="Umbenennen">✎</button><button class="x" data-click="nfx('${esc(f.id)}')" title="Ordner löschen">×</button></span></div>`+S.pages.filter(p=>p.f===f.id).map(p=>item(p,1)).join("")).join("")||'<p class="muted">Noch keine Seiten.</p>'}
-window.ns=id=>{sel=id;prev=false;tree();editor()};
+window.ns=id=>{sel=id;prev=false;tree();editor();if(matchMedia("(max-width:900px)").matches)$("ned").scrollIntoView({behavior:"smooth",block:"start"})};
 window.nfr=id=>{const f=S.folders.find(x=>x.id===id);editItem("Ordner umbenennen",[{k:"n",label:"Name",req:1}],{n:f.n},v=>{f.n=v.n;save();tree();editor()})};
 window.nfx=id=>{if(!confirm("Ordner löschen? Die Seiten bleiben erhalten."))return;S.folders=S.folders.filter(f=>f.id!==id);S.pages.forEach(p=>{if(p.f===id)p.f=""});save();tree();editor()};
 $("nsr").oninput=tree;
@@ -32,7 +32,7 @@ $("npa").onclick=()=>{const p={id:nid(),t:"Neue Seite",f:"",c:"",u:Date.now()};S
 $("nfa").onclick=()=>{const n=prompt("Name des Ordners:");if(n&&n.trim()){S.folders.push({id:nid(),n:n.trim()});save();tree();editor()}};
 
 /* Editor */
-function editor(){const p=pg(),box=$("ned");
+function editor(){const p=pg(),box=$("ned");box.classList.toggle("empty",!p);
  if(!p){box.innerHTML='<p class="muted">Wähle links eine Seite oder lege eine neue an.</p>';return}
  box.innerHTML=`<input id="et" class="etitle" placeholder="Titel" value="${esc(p.t)}"><div class="mrow" style="margin:12px 0"><select id="ef"><option value="">Kein Ordner</option>${S.folders.map(f=>`<option value="${f.id}" ${f.id===p.f?"selected":""}>${esc(f.n)}</option>`).join("")}</select><button class="btn" id="etg" style="flex:none">${prev?"Bearbeiten":"Vorschau"}</button><button class="x" id="edl" style="flex:none" title="Seite löschen">🗑</button></div>`+
   (prev?`<div class="md">${md(p.c)||'<p class="muted">Leer</p>'}</div>`:`<textarea id="ec" rows="18" placeholder="Schreib los … (Markdown: # Titel, **fett**, - Liste, - [ ] Aufgabe)">${esc(p.c)}</textarea>`);
