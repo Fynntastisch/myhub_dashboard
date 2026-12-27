@@ -228,3 +228,5 @@ html,body{overflow-x:hidden;overflow-x:clip;-webkit-text-size-adjust:100%}
  .gsh select{max-width:100%}
  .tabs{flex-wrap:wrap}
 }
+/* Fokus-Timer-Anzeige auf den anderen Seiten */
+.fpill{background:rgba(var(--pr),.18);border:1px solid var(--line);color:var(--txt);border-radius:20px;padding:6px 14px;font-weight:600;text-decoration:none;white-space:nowrap}.fpill[hidden]{display:none}

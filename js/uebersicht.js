@@ -72,13 +72,17 @@ window.hd=i=>{S.habits.splice(i,1);save();habits()};
 $("hadd").onclick=()=>{const v=$("hin").value.trim();if(!v)return;S.habits.push({n:v,log:{}});$("hin").value="";save();habits()};
 $("hin").onkeydown=e=>{if(e.key==="Enter")$("hadd").click()};
 
-/* ---------- Fokus-Timer ---------- */
-let left=1500,tm=null;const fmt=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+/* ---------- Fokus-Timer (Engine in core.js: läuft seitenübergreifend und im Hintergrund weiter) ---------- */
 function fc(){const t=ymd(new Date());if(S.focus.d!==t)S.focus={d:t,n:0};$("fc").textContent=S.focus.n+" Fokus-Runden heute"}
-$("fs").onclick=()=>{if(tm){clearInterval(tm);tm=null;$("fs").textContent="Weiter";return}
- $("fs").textContent="Pause";tm=setInterval(()=>{left--;$("ft").textContent=fmt(left);
-  if(left<=0){clearInterval(tm);tm=null;left=1500;fc();S.focus.n++;save();fc();$("ft").textContent="Fertig ✓";$("fs").textContent="Start"}},1000)};
-$("fr").onclick=()=>{clearInterval(tm);tm=null;left=1500;$("ft").textContent="25:00";$("fs").textContent="Start"};
+function focusUI(){const st=fkGet(),run=!!st.end,paused=!run&&st.left!=null;
+ $("ft").textContent=st.fin&&!run&&!paused?"Fertig ✓":fkFmt(fkLeft(st));
+ $("fs").textContent=run?"Pause":paused?"Weiter":"Start";
+ const d=$("fd");d.disabled=run;if(document.activeElement!==d)d.value=Math.round(fkDur(st)/60);
+ fc()}
+$("fs").onclick=()=>{if(fkGet().end)fkPause();else fkStart()};
+$("fr").onclick=()=>fkReset();
+$("fd").onchange=()=>fkSetDur(+$("fd").value);
+focusUI();
 
 onRender(()=>{
  tick();progress();tasks();events();gcal();habits();fc();school();due();today();weather();health()});

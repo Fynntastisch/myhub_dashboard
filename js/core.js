@@ -129,5 +129,30 @@ function remind(){if(!S.notify||!("Notification" in window)||Notification.permis
  try{sessionStorage.setItem("fired",JSON.stringify(f))}catch(e){}}
 setInterval(remind,20000);
 
+/* Fokus-Timer: Der Endzeitpunkt liegt in localStorage, dadurch läuft der Timer beim Seitenwechsel und im Hintergrund-Tab weiter */
+const FKK="hubfocus",FK0=document.title;
+const fkGet=()=>{try{return JSON.parse(localStorage.getItem(FKK)||"{}")}catch(e){return{}}};
+const fkSet=o=>{try{localStorage.setItem(FKK,JSON.stringify(o))}catch(e){}};
+const fkDur=(st=fkGet())=>st.dur>0?st.dur:1500;
+const fkLeft=(st=fkGet())=>st.end?Math.max(0,Math.ceil((st.end-Date.now())/1000)):(st.left!=null?st.left:fkDur(st));
+const fkFmt=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+function fkStart(){const st=fkGet();fkSet({dur:fkDur(st),end:Date.now()+fkLeft(st)*1000});fkTick()}
+function fkPause(){const st=fkGet();fkSet({dur:fkDur(st),left:fkLeft(st)});fkTick()}
+function fkReset(){fkSet({dur:fkDur()});fkTick()}
+function fkSetDur(m){m=Math.min(240,Math.max(1,Math.round(m)||25));fkSet({dur:m*60});fkTick()}
+function fkTick(){let st=fkGet();
+ if(st.end&&st.end<=Date.now()){ /* Runde fertig: zählt auf jeder Seite, auch wenn der Tab im Hintergrund war */
+  fkSet({dur:fkDur(st),fin:1});st={dur:fkDur(st),fin:1};
+  const t=ymd(new Date());if(S.focus.d!==t)S.focus={d:t,n:0};S.focus.n++;save();
+  if(S.notify&&"Notification" in window&&Notification.permission==="granted"){try{new Notification("MyHub",{body:"🎯 Fokus-Runde geschafft!",icon:"img/icon-192.png"})}catch(e){}}}
+ const run=!!st.end,paused=!run&&st.left!=null;
+ document.title=run?"⏱ "+fkFmt(fkLeft(st))+" · "+FK0:FK0;
+ const pill=$("fpill");if(pill){pill.hidden=!(run||paused);pill.textContent=(run?"⏱ ":"⏸ ")+fkFmt(fkLeft(st))}
+ if(typeof focusUI==="function")focusUI()}
+(()=>{const top=document.querySelector(".top");if(top&&!$("ft")){const a=document.createElement("a");a.id="fpill";a.className="fpill";a.href="index.html";a.hidden=true;a.title="Fokus-Timer";top.appendChild(a)}})();
+setInterval(fkTick,1000);fkTick();
+document.addEventListener("visibilitychange",fkTick);
+window.addEventListener("storage",e=>{if(e.key===FKK)fkTick()});
+
 /* App-Installation / Offline-Stand */
 if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
